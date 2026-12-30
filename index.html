@@ -1006,7 +1006,7 @@ function photonSearch(query){
 function geocodeOne(which){
   var textValue=$ (which).value.trim();
   if(selectedLocations[which] && selectedLocations[which].label===textValue) return Promise.resolve(selectedLocations[which]);
-  var local=findCity(textValue);
+  var local=cityByName(textValue);
   if(local) return Promise.resolve({name:local.name,label:local.name,lat:local.lat,lng:local.lng,cityName:local.name});
   if(!textValue) return Promise.reject(new Error('Lokasi kosong'));
   return photonSearch(textValue).then(function(items){
@@ -1064,6 +1064,18 @@ function osrmRoute(from, to){
 }
 function renderResult(from, to, record){
   lastRoute = {from: from, to: to};
+  if(selectedMode === 'transit'){
+    routeRequestSeq++;
+    lastRouteData = null;
+    var transitBox = $('trip-result');
+    transitBox.className = 'result show';
+    transitBox.innerHTML = '<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
+      + '<span class="r-source">' + pick('Transportasi umum','Public transport') + '</span>'
+      + '<p class="r-note">' + pick('Perencana transportasi umum berbasis jadwal resmi sedang disiapkan. NAVITARA belum akan menampilkan waktu, tarif, halte, atau perpindahan yang belum berhasil diverifikasi dari feed operator. Pencarian alamat global sudah aktif; integrasi TransJakarta, MRT, LRT, dan KRL masih tahap berikutnya.', 'Official timetable-based public transport planning is being prepared. NAVITARA will not show unverified travel times, fares, stops, or transfers. Global address search is active; TransJakarta, MRT, LRT, and KRL integrations are the next stage.') + '</p>'
+      + '<p class="r-note"><a href="https://transitous.org/sources/" target="_blank" rel="noopener"> ' + pick('Kebijakan sumber data transit','Transit data source policy') + '</a></p>';
+    updateMapRoute();
+    return;
+  }
   var seq = ++routeRequestSeq;
   var straight = haversineKm(from, to);
   var box = $('trip-result');
