@@ -624,7 +624,7 @@ function renderCloudAccount(){
     mark.textContent=(nm||'N').charAt(0).toUpperCase();
     action.textContent=pick('Keluar dari akun','Sign out');
     action.onclick=signOutNavitara;
-    hint.textContent=pick('Profil akun tersinkron ke cloud. Riwayat lokasi tidak dikirim otomatis.','Your account profile is synced to the cloud. Location history is not uploaded automatically.');
+    hint.textContent=pick('Profil dan rute favorit tersinkron ke cloud. Riwayat lokasi tidak dikirim otomatis.','Your profile and saved routes sync to the cloud. Location history is not uploaded automatically.');
   }else{
     title.textContent=pick('Akun NAVITARA','NAVITARA account');
     sub.textContent=pick('Masuk untuk menyinkronkan profil dan rute tersimpan.','Sign in to sync your profile and saved routes.');
@@ -649,6 +649,57 @@ async function syncNavitaraProfile(user){
       updated_at:new Date().toISOString()
     },{onConflict:'user_id'});
   }catch(e){console.warn('NAVITARA profile sync:',e);}
+}
+
+function navitaraRouteKey(route){
+  return encodeURIComponent([
+    route.from||'',Number(route.originLat).toFixed(5),Number(route.originLng).toFixed(5),
+    route.to||'',Number(route.destinationLat).toFixed(5),Number(route.destinationLng).toFixed(5)
+  ].join('|'));
+}
+async function syncNavitaraRoutes(user){
+  if(!navitaraSupabase||!user) return;
+  try{
+    var local=store('navitara-favorites',[]);
+    var upload=local.filter(function(f){
+      return Number.isFinite(Number(f.originLat))&&Number.isFinite(Number(f.originLng))
+        &&Number.isFinite(Number(f.destinationLat))&&Number.isFinite(Number(f.destinationLng));
+    }).map(function(f){
+      return {
+        user_id:user.id,route_key:navitaraRouteKey(f),
+        origin_label:f.from,origin_lat:Number(f.originLat),origin_lng:Number(f.originLng),
+        destination_label:f.to,destination_lat:Number(f.destinationLat),destination_lng:Number(f.destinationLng),
+        travel_mode:f.travelMode||'driving'
+      };
+    });
+    if(upload.length){
+      var up=await navitaraSupabase.from('navitara_saved_routes').upsert(upload,{onConflict:'user_id,route_key'});
+      if(up.error) throw up.error;
+    }
+    var remote=await navitaraSupabase.from('navitara_saved_routes').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+    if(remote.error) throw remote.error;
+    var merged=local.slice();
+    (remote.data||[]).forEach(function(row){
+      var exists=merged.some(function(f){return f.from===row.origin_label&&f.to===row.destination_label;});
+      if(!exists) merged.push({
+        from:row.origin_label,fromCity:row.origin_label,to:row.destination_label,km:'—',
+        originLat:row.origin_lat,originLng:row.origin_lng,
+        destinationLat:row.destination_lat,destinationLng:row.destination_lng,
+        travelMode:row.travel_mode
+      });
+    });
+    save('navitara-favorites',merged);
+    renderProfile();
+  }catch(e){console.warn('NAVITARA route sync:',e);}
+}
+async function deleteNavitaraCloudRoute(route,user){
+  if(!navitaraSupabase||!user||!route) return;
+  if(!Number.isFinite(Number(route.originLat))||!Number.isFinite(Number(route.destinationLat))) return;
+  try{
+    var result=await navitaraSupabase.from('navitara_saved_routes').delete()
+      .eq('user_id',user.id).eq('route_key',navitaraRouteKey(route));
+    if(result.error) throw result.error;
+  }catch(e){console.warn('NAVITARA route delete:',e);}
 }
 async function signInGoogle(){
   if(!navitaraSupabase){toast(pick('Layanan akun belum siap.','Account service is not ready.'));return;}
@@ -679,10 +730,10 @@ async function initializeNavitaraAuth(){
   }catch(e){console.warn('NAVITARA auth settings unavailable',e);}
   var sessionResult=await navitaraSupabase.auth.getSession();
   navitaraAuthUser=sessionResult.data&&sessionResult.data.session?sessionResult.data.session.user:null;
-  if(navitaraAuthUser) await syncNavitaraProfile(navitaraAuthUser);
+  if(navitaraAuthUser){ await syncNavitaraProfile(navitaraAuthUser); await syncNavitaraRoutes(navitaraAuthUser); }
   navitaraSupabase.auth.onAuthStateChange(function(event,session){
     navitaraAuthUser=session?session.user:null;
-    if(navitaraAuthUser) syncNavitaraProfile(navitaraAuthUser);
+    if(navitaraAuthUser){ syncNavitaraProfile(navitaraAuthUser); syncNavitaraRoutes(navitaraAuthUser); }
     renderCloudAccount();renderProfileHead();renderHomeGreeting();
   });
   renderCloudAccount();renderProfileHead();renderHomeGreeting();
@@ -1312,13 +1363,19 @@ function toggleFavorite(){
   var idx = -1;
   favs.forEach(function(f, i){ if(f.from === lastRoute.from.name && f.to === lastRoute.to.name) idx = i; });
   if(idx >= 0){
+    var removed=favs[idx];
     favs.splice(idx, 1);
+    if(navitaraAuthUser) deleteNavitaraCloudRoute(removed,navitaraAuthUser);
     toast(pick('Rute dihapus dari favorit.', 'Route removed from favorites.'));
   } else {
-    favs.unshift({from: lastRoute.from.name, fromCity: lastRoute.from.cityName || lastRoute.from.name,
-      to: lastRoute.to.name,
-      km: fmtKm(lastRouteData && lastRouteData.source === 'osrm'
-        ? lastRouteData.roadKm : haversineKm(lastRoute.from, lastRoute.to))});
+    var added={from:lastRoute.from.name,fromCity:lastRoute.from.cityName||lastRoute.from.name,
+      to:lastRoute.to.name,
+      km:fmtKm(lastRouteData&&lastRouteData.source==='osrm'?lastRouteData.roadKm:haversineKm(lastRoute.from,lastRoute.to)),
+      originLat:lastRoute.from.lat,originLng:lastRoute.from.lng,
+      destinationLat:lastRoute.to.lat,destinationLng:lastRoute.to.lng,
+      travelMode:selectedMode||'driving'};
+    favs.unshift(added);
+    if(navitaraAuthUser) syncNavitaraRoutes(navitaraAuthUser);
     toast(pick('Rute tersimpan di Profil.', 'Route saved in Profile.'));
   }
   save('navitara-favorites', favs);
@@ -1691,8 +1748,10 @@ function renderProfile(){
 }
 function removeFavorite(i){
   var favs = store('navitara-favorites', []);
+  var removed=favs[i];
   favs.splice(i, 1);
   save('navitara-favorites', favs);
+  if(navitaraAuthUser) deleteNavitaraCloudRoute(removed,navitaraAuthUser);
   renderProfile();
   if(lastRoute) renderResult(lastRoute.from, lastRoute.to, false);
   toast(pick('Rute favorit dihapus.', 'Saved route removed.'));
