@@ -1375,10 +1375,10 @@ function toggleFavorite(){
       destinationLat:lastRoute.to.lat,destinationLng:lastRoute.to.lng,
       travelMode:selectedMode||'driving'};
     favs.unshift(added);
-    if(navitaraAuthUser) syncNavitaraRoutes(navitaraAuthUser);
     toast(pick('Rute tersimpan di Profil.', 'Route saved in Profile.'));
   }
   save('navitara-favorites', favs);
+  if(navitaraAuthUser) syncNavitaraRoutes(navitaraAuthUser);
   renderResult(lastRoute.from, lastRoute.to, false);
   renderProfile();
 }
