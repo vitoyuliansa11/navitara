@@ -1402,7 +1402,7 @@ function initMap(){
       var marker = L.circleMarker([c.lat, c.lng], {
         radius:7, color:'#ffffff', weight:2, fillColor:'#0e6b4a', fillOpacity:1
       }).addTo(mapInstance).bindTooltip(c.name);
-      marker.on('click', function(){ setDestination(c.name); });
+      marker.on('click', function(e){ if(e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); setDestination(c.name); });
       mapMarkers[c.name] = marker;
     });
     if(userLocation && cityByName(userLocation.city)){
@@ -1433,9 +1433,11 @@ function updateMapRoute(){
       color:'#0e6b4a', weight:3, dashArray:'2 7', lineCap:'round'
     }).addTo(mapInstance);
     $('map-note').innerHTML = '<b>' + esc(a.name) + ' → ' + esc(b.name) + '</b><span>'
-      + fmtKm(haversineKm(a,b)) + ' · ' + (data && data.source === 'loading'
-          ? pick('menghitung rute jalan…','calculating road route…')
-          : pick('garis lurus, estimasi (rute jalan tidak terjangkau)','straight line estimate (routing unreachable)'))
+      + fmtKm(haversineKm(a,b)) + ' · ' + (data && data.source === 'transit-external'
+          ? pick('titik awal/tujuan · transit dibuka di layanan eksternal','origin/destination · transit opens externally')
+          : (data && data.source === 'loading'
+              ? pick('menghitung rute jalan…','calculating road route…')
+              : pick('garis lurus, bukan rute jalan','straight line, not a road route')))
       + '</span>';
   }
   mapInstance.fitBounds(routeLine.getBounds(), {padding:[36,36]});
