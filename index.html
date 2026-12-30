@@ -1,68 +1,1267 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f7f4"><meta name="description" content="NAVITARA — teman perjalanan untuk menjelajahi Indonesia.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="NAVITARA — teman perjalanan untuk menjelajahi Indonesia.">
 <title>NAVITARA — Temukan perjalananmu</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230e6b4a'/%3E%3Cpath d='M18 47V17M46 47V17' fill='none' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M18 17l28 30' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-dasharray='0.1 9'/%3E%3Ccircle cx='18' cy='47' r='5' fill='%23ffffff'/%3E%3Crect x='41' y='12' width='10' height='10' rx='2.5' fill='%23f0a35e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--ink:#17231f;--muted:#87918b;--paper:#f6f7f4;--white:#fff;--green:#176b50;--mint:#dff1e8;--lime:#d5f36a;--line:#e9ede8;--orange:#f28c58;--shadow:0 14px 40px #1d35200d}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#e9ede8;color:var(--ink);font-family:'DM Sans',sans-serif}body{min-height:100dvh}.app{width:100%;max-width:480px;min-height:100dvh;margin:auto;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 0 70px #18261a12;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-.topbar{height:70px;padding:0 22px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-family:Manrope,sans-serif;font-size:18px;font-weight:800;letter-spacing:-.7px}.brand-mark{width:34px;height:34px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:var(--lime);font-size:19px;font-weight:800}.brand small{display:block;font:700 8px 'DM Sans';letter-spacing:1.8px;color:#89958e;margin-top:1px}.top-actions{display:flex;gap:9px}.circle{width:39px;height:39px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);font-size:17px;position:relative}.dot{position:absolute;width:7px;height:7px;background:var(--orange);border:2px solid white;border-radius:50%;top:7px;right:7px}
-.page{display:none;padding:4px 20px 26px;animation:appear .28s ease}.page.active{display:block}@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.hello{display:flex;justify-content:space-between;align-items:end;margin:12px 0 20px}.eyebrow{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.2px;text-transform:uppercase}.hello h1{font:800 27px/1.15 Manrope;margin:5px 0 0;letter-spacing:-1.2px}.hello h1 span{color:var(--green)}.avatar{width:43px;height:43px;border-radius:15px;background:#e7e9dc;display:grid;place-items:center;font-size:20px}
-.location{display:flex;align-items:center;gap:9px;margin-bottom:16px;color:var(--muted);font-size:11px}.location strong{display:block;color:var(--ink);font-size:13px;margin-top:2px}.pin{width:34px;height:34px;border-radius:11px;background:var(--mint);display:grid;place-items:center;color:var(--green);font-size:16px}
-.search-card{background:var(--white);border:1px solid #edf0eb;border-radius:22px;padding:17px;box-shadow:var(--shadow)}.search-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.search-head b{font:800 14px Manrope}.search-head span{font-size:10px;color:var(--green);font-weight:700}.route-fields{position:relative}.route-field{display:flex;align-items:center;gap:11px;padding:12px 12px;border:1px solid var(--line);border-radius:13px;background:#fbfcfa}.route-field+.route-field{margin-top:8px}.route-field input{border:0;outline:0;background:transparent;width:100%;font:600 13px 'DM Sans';color:var(--ink);min-width:0}.route-field input::placeholder{color:#a6afa9}.field-icon{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}.field-icon.end{background:var(--orange);border-radius:2px;transform:rotate(45deg)}.swap{position:absolute;right:13px;top:42px;z-index:2;width:31px;height:31px;border:3px solid white;border-radius:10px;background:#edf5ef;color:var(--green);font-size:15px;cursor:pointer}
-.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.mode{border:1px solid var(--line);border-radius:12px;padding:10px;background:white;text-align:left;color:#7c8881;font:600 11px 'DM Sans';cursor:pointer}.mode b{display:block;color:var(--ink);font-size:12px;margin-top:4px}.mode.active{border-color:#9dc7ad;background:#f0f8f2}.mode.active b{color:var(--green)}.mode .emoji{font-size:16px}
-.search-btn{width:100%;height:48px;border:0;border-radius:13px;background:var(--green);color:white;font:800 13px Manrope;letter-spacing:.1px;cursor:pointer;box-shadow:0 7px 16px #176b5026}.search-btn:active{transform:scale(.99)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 1px 12px}.section-head h2{font:800 15px Manrope;margin:0;letter-spacing:-.3px}.text-btn{border:0;background:none;color:var(--green);font:700 11px 'DM Sans';cursor:pointer}
-.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.shortcut{border:0;background:transparent;padding:0;color:var(--ink);font:600 10px 'DM Sans';cursor:pointer}.shortcut .ico{height:53px;border-radius:16px;background:white;border:1px solid var(--line);display:grid;place-items:center;font-size:22px;margin-bottom:7px}
-.promo{margin-top:23px;border-radius:20px;background:#173e32;color:white;padding:17px;position:relative;overflow:hidden;min-height:130px}.promo:after{content:'✳';position:absolute;right:16px;top:-25px;font-size:135px;color:#ffffff0d;transform:rotate(-15deg)}.promo .eyebrow{color:#b8d6c6}.promo h3{font:800 17px/1.3 Manrope;max-width:230px;margin:8px 0}.promo p{font-size:10px;color:#c1d6cc;margin:0}.promo button{margin-top:12px;border:0;background:var(--lime);color:#1d392b;border-radius:9px;padding:8px 12px;font:800 10px 'DM Sans'}
-.trip-card{display:flex;gap:12px;align-items:center;background:white;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:9px}.trip-icon{width:45px;height:45px;border-radius:13px;background:#eff4ed;display:grid;place-items:center;font-size:20px}.trip-card b{font:800 12px Manrope}.trip-card small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.trip-card .arrow{margin-left:auto;color:#9ba69f}
-.page-title{font:800 25px Manrope;letter-spacing:-1px;margin:13px 0 5px}.page-sub{font-size:12px;color:var(--muted);margin:0 0 18px}.map-wrap{height:calc(100dvh - 220px);min-height:430px;border-radius:20px;overflow:hidden;position:relative;background:#e2e9df;border:1px solid var(--line)}#map{height:100%;width:100%}.map-overlay{position:absolute;z-index:500;top:12px;left:12px;right:12px;background:#ffffffed;border:1px solid #e9eee8;border-radius:13px;padding:12px 14px;box-shadow:var(--shadow);font-size:11px}.map-overlay b{display:block;font:800 12px Manrope;margin-bottom:3px}.leaflet-control-attribution{font-size:8px!important}
-.chip-row{display:flex;gap:8px;overflow:auto;padding:2px 0 13px}.chip{border:1px solid var(--line);border-radius:99px;background:white;padding:9px 13px;white-space:nowrap;font:700 10px 'DM Sans';color:#647168}.chip.active{background:var(--green);color:white;border-color:var(--green)}
-.empty{border:1px dashed #dce4dc;border-radius:18px;padding:26px 20px;text-align:center;background:#fbfcfa}.empty .big{font-size:32px}.empty b{display:block;font:800 14px Manrope;margin:9px 0 5px}.empty p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
-.profile-card{background:#173e32;color:white;border-radius:20px;padding:19px;display:flex;align-items:center;gap:13px;margin:18px 0}.profile-avatar{width:50px;height:50px;border-radius:17px;background:#d5f36a;color:#173e32;display:grid;place-items:center;font-size:22px}.profile-card b{font:800 14px Manrope}.profile-card small{display:block;color:#c2d7cd;font-size:10px;margin-top:4px}.settings{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}.setting{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600}.setting:last-child{border:0}.setting span{margin-left:auto;color:#a1aaa4}
-.bottom-nav{position:fixed;z-index:1000;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);height:calc(75px + env(safe-area-inset-bottom));padding:8px 13px calc(8px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #e9ede8;display:grid;grid-template-columns:repeat(4,1fr)}.nav-item{border:0;background:transparent;color:#9aa49d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 9px 'DM Sans';cursor:pointer}.nav-item .nav-icon{font-size:19px;line-height:1}.nav-item.active{color:var(--green)}.nav-item.active .nav-icon{background:var(--mint);border-radius:10px;padding:6px 13px}
-.toast{position:fixed;z-index:2000;left:50%;bottom:95px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#172f25;color:white;border-radius:12px;padding:12px 16px;font-size:11px;box-shadow:var(--shadow);transition:.25s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(min-width:600px){.app{margin:22px auto;min-height:calc(100dvh - 44px);border-radius:28px;overflow:hidden}.bottom-nav{bottom:22px;border-radius:0 0 28px 28px}.map-wrap{height:calc(100dvh - 300px)}}
-</style></head>
+  :root{
+    --ink:#1a1d1b;--muted:#6b726d;--faint:#9aa39d;--bg:#ffffff;--surface:#f5f6f5;
+    --line:#e6e9e6;--accent:#0e6b4a;--accent-dark:#123f2e;--accent-soft:#e7f2ec;
+    --warn:#d96c2c;--radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:#eceeed;color:var(--ink);font-size:15px;line-height:1.45}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+  input{font:inherit;color:inherit}
+  svg{display:block}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+  .app{width:100%;max-width:430px;margin:0 auto;background:var(--bg);
+    min-height:100dvh;display:flex;flex-direction:column;position:relative}
+  @media(min-width:560px){
+    .app{margin:24px auto;min-height:calc(100dvh - 48px);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+  }
+
+  /* App bar + logo */
+  .appbar{position:sticky;top:0;z-index:600;background:var(--bg);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:38px;height:38px;border-radius:11px;flex:none}
+  .brand-name{font-weight:700;font-size:17px;letter-spacing:.4px;line-height:1.1;display:block}
+  .brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;display:block}
+  .appbar-actions{display:flex;gap:4px}
+  .icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);position:relative}
+  .icon-btn:active{background:var(--surface)}
+  .icon-btn .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;
+    background:var(--warn);border:2px solid #fff}
+
+  main{flex:1;padding:20px 16px 28px}
+  .page{display:none}
+  .page.active{display:block}
+  h1{font-size:24px;font-weight:700;letter-spacing:-.4px;margin:0 0 4px}
+  .page-sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+  h2{font-size:16px;font-weight:700;letter-spacing:-.2px;margin:0}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px}
+  .link-btn{color:var(--accent);font-weight:600;font-size:14px;padding:8px 2px;min-height:40px}
+
+  .route-rule{display:flex;align-items:center;margin:10px 0 2px}
+  .route-rule .dot-o{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  .route-rule .dash{flex:1;border-top:2px dashed #b9d2c4;margin:0 6px}
+  .route-rule .sq-d{width:8px;height:8px;border-radius:2px;background:var(--warn);flex:none}
+
+  /* Lokasi */
+  .location{display:flex;align-items:center;gap:12px;padding:12px 0 6px}
+  .location .pin{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);
+    display:grid;place-items:center;color:var(--accent);flex:none}
+  .location small{display:block;color:var(--muted);font-size:12px}
+  .location strong{font-size:15px;font-weight:600;display:block}
+  .location .loc-note{display:block;color:var(--muted);font-size:12px}
+  .loc-actions{display:flex;gap:8px;padding:8px 0 16px}
+  .loc-btn{flex:1;min-height:44px;border-radius:11px;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px}
+  .loc-btn.primary{background:var(--accent);color:#fff}
+  .loc-btn.primary:active{background:#0b5a3e}
+  .loc-btn.ghost{border:1px solid var(--line);color:var(--accent);background:#fff}
+  .loc-btn[disabled]{opacity:.6;cursor:wait}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Kartu perencana */
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .card-title{font-size:16px;font-weight:700;margin:0 0 14px}
+  .route-fields{position:relative}
+  .field-wrap{position:relative}
+  .field-wrap + .field-wrap{margin-top:8px}
+  .route-field{display:flex;align-items:center;gap:12px;background:var(--surface);
+    border-radius:12px;padding:0 14px;min-height:52px}
+  .route-field input{border:0;outline:0;background:transparent;width:100%;min-width:0;
+    font-size:15px;font-weight:500;padding:14px 0}
+  .route-field input::placeholder{color:var(--faint);font-weight:400}
+  .marker{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+  .marker.end{background:var(--warn);border-radius:2px}
+  .swap-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;
+    width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--accent)}
+  .swap-btn:active{background:var(--accent-soft)}
+  .suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;background:#fff;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;
+    box-shadow:0 10px 28px rgba(20,30,25,.14)}
+  .suggest.show{display:block}
+  .suggest button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+    padding:12px 14px;min-height:48px;background:#fff}
+  .suggest button + button{border-top:1px solid var(--line)}
+  .suggest button:active{background:var(--surface)}
+  .suggest b{font-size:15px}
+  .suggest small{color:var(--muted);font-size:12px;display:block}
+  .suggest .s-pin{color:var(--accent);flex:none}
+
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);
+    border-radius:12px;padding:4px;margin:14px 0}
+  .segmented button{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+    min-height:44px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+  .segmented button.active{background:#fff;color:var(--accent);box-shadow:0 1px 3px rgba(20,30,25,.12)}
+
+  .primary-btn{width:100%;min-height:52px;border-radius:12px;background:var(--accent);color:#fff;
+    font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+  .primary-btn:active{background:#0b5a3e}
+
+  .result{display:none;margin-top:14px;border:1px solid #cfe3d7;background:var(--accent-soft);border-radius:12px;padding:14px}
+  .result.show{display:block}
+  .result .r-route{font-weight:700;font-size:15px}
+  .result .r-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .result .r-cell{background:#fff;border-radius:10px;padding:10px 12px}
+  .result .r-cell small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .result .r-cell b{font-size:16px}
+  .result .r-note{color:#3d5a4b;font-size:12px;margin:10px 0 0}
+  .result .r-actions{display:flex;gap:8px;margin-top:12px}
+  .result .r-actions button{flex:1;min-height:44px;border-radius:10px;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:var(--accent);
+    border:1px solid #cfe3d7}
+  .result .r-actions button.saved{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  /* Pintasan */
+  .shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .shortcut{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:4px 0}
+  .shortcut .tile{width:56px;height:56px;border-radius:16px;background:var(--accent-soft);
+    display:grid;place-items:center;color:var(--accent)}
+  .shortcut:active .tile{background:#d8eade}
+
+  .promo{background:var(--accent-dark);color:#fff;border-radius:var(--radius);padding:20px;margin-top:28px;position:relative;overflow:hidden}
+  .promo .route-art{position:absolute;right:-10px;bottom:-6px;opacity:.5;pointer-events:none}
+  .promo .kicker{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#9fc9b4}
+  .promo h3{font-size:19px;font-weight:700;letter-spacing:-.3px;margin:8px 0 6px}
+  .promo p{font-size:14px;color:#c9ded2;margin:0 0 16px}
+  .promo button{background:#fff;color:var(--accent-dark);font-weight:700;font-size:14px;
+    border-radius:10px;padding:11px 16px;min-height:44px;position:relative;z-index:1}
+
+  /* List */
+  .list{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    padding:14px 16px;min-height:64px;background:#fff}
+  .row + .row{border-top:1px solid var(--line)}
+  .row:active{background:var(--surface)}
+  .row .tile{width:44px;height:44px;border-radius:12px;background:var(--surface);
+    display:grid;place-items:center;color:var(--accent);flex:none}
+  .row .texts{min-width:0}
+  .row b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row small{display:block;color:var(--muted);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .chev{margin-left:auto;color:var(--faint);flex:none}
+  .row .value{margin-left:auto;color:var(--muted);font-size:14px;flex:none}
+  .route-row .dist{margin-left:auto;text-align:right;flex:none}
+  .route-row .dist b{display:block;font-size:14px;color:var(--accent)}
+  .route-row .dist small{color:var(--muted);font-size:12px}
+  .row .del{margin-left:6px;color:var(--faint);flex:none;width:36px;height:44px;display:grid;place-items:center}
+  .empty-note{color:var(--muted);font-size:14px;padding:14px 16px;background:#fff}
+
+  .chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+  .chip-row::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);
+    font-size:14px;font-weight:600;color:var(--muted);background:#fff}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .city-card{width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;background:#fff;padding:0;margin-bottom:14px;display:block}
+  .city-card:active{background:var(--surface)}
+  .city-photo{position:relative;height:148px;background:var(--accent-dark);display:grid;place-items:center}
+  .city-photo .initial{color:#9fc9b4;font-size:44px;font-weight:700}
+  .city-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .city-meta{display:flex;align-items:center;gap:12px;padding:13px 16px}
+  .city-meta b{display:block;font-size:16px}
+  .city-meta small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+  .city-meta .chev{margin-left:auto;color:var(--faint);flex:none}
+  .photo-credit{color:var(--faint);font-size:11px;line-height:1.6;margin:4px 0 0}
+  .hub-tag{display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-bottom:3px}
+
+  .tip{display:flex;gap:12px;padding:13px 16px;background:#fff}
+  .tip + .tip{border-top:1px solid var(--line)}
+  .tip .tile{width:38px;height:38px;border-radius:11px;background:var(--accent-soft);
+    display:grid;place-items:center;color:var(--accent);flex:none}
+  .tip b{display:block;font-size:14px}
+  .tip small{color:var(--muted);font-size:13px}
+
+  /* Peta */
+  .map-wrap{height:calc(100dvh - 320px);min-height:400px;border-radius:var(--radius);
+    overflow:hidden;border:1px solid var(--line);position:relative;background:#e8ede9}
+  #map{width:100%;height:100%}
+  .map-note{position:absolute;z-index:500;top:12px;left:12px;background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;max-width:75%}
+  .map-note b{display:block;font-size:13px}
+  .map-note span{color:var(--muted);font-size:12px}
+  .map-fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px}
+  .map-fallback.show{display:grid}
+  .map-fallback b{display:block;margin-bottom:6px}
+  .map-fallback p{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .map-fallback button{background:var(--accent);color:#fff;font-weight:700;border-radius:10px;
+    padding:11px 18px;min-height:44px}
+  .map-cities{margin-top:16px}
+  .leaflet-control-attribution{font-size:9px}
+
+  /* Profil */
+  .profile-head{display:flex;align-items:center;gap:14px;padding:6px 0 22px}
+  .profile-avatar{width:56px;height:56px;border-radius:16px;flex:none}
+  .profile-head b{font-size:17px;font-weight:700;display:block}
+  .profile-head small{color:var(--muted);font-size:13px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  .stat{border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;min-width:0}
+  .stat small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat b{font-size:19px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .version-note{color:var(--faint);font-size:12px;text-align:center;margin:24px 0 0}
+  .switch{margin-left:auto;flex:none;width:50px;height:30px;border-radius:999px;background:#d8dcd9;position:relative;transition:.18s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{left:23px}
+
+  /* Bottom nav */
+  .bottom-nav{position:sticky;bottom:0;z-index:700;background:#fff;border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(4,1fr);
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:7px 0 5px;font-size:12px;font-weight:500;color:var(--faint);border-radius:12px;min-height:52px}
+  .nav-item.active{color:var(--accent);font-weight:700}
+
+  /* Sheet / dialog */
+  .overlay{position:fixed;inset:0;z-index:1500;background:rgba(18,25,21,.45);display:none}
+  .overlay.show{display:block}
+  .sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;
+    background:#fff;border-radius:20px 20px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height:82dvh;overflow-y:auto}
+  .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 14px}
+  .sheet h3{font-size:17px;font-weight:700;margin:0 0 4px}
+  .sheet .sheet-sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  .sheet .list{margin-bottom:4px}
+  .sheet-close{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);
+    font-weight:700;color:var(--ink);margin-top:12px;background:#fff}
+  .notif-item{display:flex;gap:12px;padding:13px 2px}
+  .notif-item + .notif-item{border-top:1px solid var(--line)}
+  .notif-item .tile{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);
+    display:grid;place-items:center;color:var(--accent);flex:none}
+  .notif-item b{display:block;font-size:14px}
+  .notif-item small{color:var(--muted);font-size:13px}
+  .about-logo{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .about-logo img,.about-logo svg{width:52px;height:52px;border-radius:14px}
+  .sheet p.body{font-size:14px;color:#333a35;margin:0 0 10px}
+
+  .toast{position:fixed;z-index:2000;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));
+    transform:translate(-50%,12px);opacity:0;pointer-events:none;
+    background:#1f2a24;color:#fff;border-radius:10px;padding:12px 16px;
+    font-size:14px;max-width:min(400px,90vw);text-align:center;transition:.22s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
 <body>
 <div class="app">
-<header class="topbar"><div class="brand"><span class="brand-mark">N</span><span>NAVITARA<small>MOVE WITH MEANING</small></span></div><div class="top-actions"><button class="circle" aria-label="Notifikasi" onclick="toast('Belum ada notifikasi baru')">♧<i class="dot"></i></button><button class="circle" aria-label="Profil" onclick="showPage('profile')">☺</button></div></header>
-<main>
-<section class="page active" id="home">
-<div class="hello"><div><div class="eyebrow">SELAMAT DATANG DI NAVITARA</div><h1>Jalan lebih <span>terarah.</span></h1></div><div class="avatar">👋</div></div>
-<div class="location"><div class="pin">⌖</div><div>LOKASI KAMU<strong>Bekasi, Jawa Barat</strong></div><button class="text-btn" style="margin-left:auto" onclick="toast('Izin lokasi akan tersedia pada versi berikutnya')">Ubah</button></div>
-<div class="search-card"><div class="search-head"><b>Mau pergi ke mana?</b><span>✦ RENCANAKAN</span></div>
-<div class="route-fields"><label class="route-field"><i class="field-icon"></i><input id="origin" value="Lokasi saat ini" aria-label="Lokasi awal"></label><button class="swap" onclick="swapRoute()" aria-label="Tukar lokasi">↕</button><label class="route-field"><i class="field-icon end"></i><input id="destination" placeholder="Cari kota, tempat, atau alamat" aria-label="Tujuan"></label></div>
-<div class="mode-row"><button class="mode active" data-mode="drive" onclick="setMode('drive')"><span class="emoji">🚘</span><b>Kendaraan pribadi</b></button><button class="mode" data-mode="transit" onclick="setMode('transit')"><span class="emoji">🚆</span><b>Transportasi umum</b></button></div>
-<button class="search-btn" onclick="planTrip()">Temukan perjalanan <span>→</span></button></div>
-<div class="section-head"><h2>Jelajahi cepat</h2><button class="text-btn" onclick="showPage('explore')">Lihat semua</button></div>
-<div class="shortcuts"><button class="shortcut" onclick="quickDestination('Stasiun terdekat')"><span class="ico">🚉</span>Stasiun</button><button class="shortcut" onclick="quickDestination('Terminal terdekat')"><span class="ico">🚌</span>Terminal</button><button class="shortcut" onclick="quickDestination('Bandara')"><span class="ico">✈️</span>Bandara</button><button class="shortcut" onclick="quickDestination('Tempat wisata')"><span class="ico">🏞️</span>Wisata</button></div>
-<div class="promo"><div class="eyebrow">KENALI INDONESIA</div><h3>Setiap perjalanan punya cerita.</h3><p>Temukan kemungkinan baru di setiap sudut Nusantara.</p><button onclick="showPage('explore')">Jelajahi sekarang ↗</button></div>
-<div class="section-head"><h2>Inspirasi perjalanan</h2><button class="text-btn" onclick="showPage('explore')">Lainnya</button></div>
-<div class="trip-card" onclick="quickDestination('Kota Bandung')"><div class="trip-icon">🏙️</div><div><b>Bekasi → Bandung</b><small>Jelajahi kota kreatif Jawa Barat</small></div><span class="arrow">↗</span></div>
-<div class="trip-card" onclick="quickDestination('Kota Yogyakarta')"><div class="trip-icon">🌄</div><div><b>Jakarta → Yogyakarta</b><small>Budaya, kuliner, dan cerita</small></div><span class="arrow">↗</span></div>
-</section>
-<section class="page" id="map-page"><div class="eyebrow">PETA & LOKASI</div><h1 class="page-title">Lihat sekelilingmu.</h1><p class="page-sub">Jelajahi kota-kota di seluruh Indonesia.</p><div class="map-wrap"><div id="map"></div><div class="map-overlay"><b>✦ Peta Nusantara</b>Data peta dari OpenStreetMap</div></div></section>
-<section class="page" id="explore"><div class="eyebrow">TEMUKAN TEMPAT</div><h1 class="page-title">Ada banyak yang bisa dijelajahi.</h1><p class="page-sub">Mulai dari kota besar hingga destinasi pilihan.</p><div class="chip-row"><button class="chip active">Semua</button><button class="chip">Kota</button><button class="chip">Wisata</button><button class="chip">Transportasi</button></div><div class="trip-card" onclick="quickDestination('Jakarta')"><div class="trip-icon">🌆</div><div><b>Jakarta</b><small>DKI Jakarta · Kota metropolitan</small></div><span class="arrow">↗</span></div><div class="trip-card" onclick="quickDestination('Bandung')"><div class="trip-icon">🏔️</div><div><b>Bandung</b><small>Jawa Barat · Kota kreatif</small></div><span class="arrow">↗</span></div><div class="trip-card" onclick="quickDestination('Yogyakarta')"><div class="trip-icon">🏛️</div><div><b>Yogyakarta</b><small>DI Yogyakarta · Kota budaya</small></div><span class="arrow">↗</span></div><div class="trip-card" onclick="quickDestination('Surabaya')"><div class="trip-icon">🌇</div><div><b>Surabaya</b><small>Jawa Timur · Kota pahlawan</small></div><span class="arrow">↗</span></div><div class="trip-card" onclick="quickDestination('Denpasar')"><div class="trip-icon">🌴</div><div><b>Denpasar</b><small>Bali · Gerbang Pulau Dewata</small></div><span class="arrow">↗</span></div></section>
-<section class="page" id="profile"><div class="eyebrow">AKUN & PREFERENSI</div><h1 class="page-title">Profil perjalanan.</h1><div class="profile-card"><div class="profile-avatar">☺</div><div><b>Penjelajah NAVITARA</b><small>Atur pengalaman perjalananmu</small></div></div><div class="settings"><div class="setting">📍 <span style="margin:0">Preferensi lokasi</span><span>›</span></div><div class="setting">🔔 <span style="margin:0">Notifikasi perjalanan</span><span>›</span></div><div class="setting">🌐 <span style="margin:0">Bahasa aplikasi</span><span>Indonesia</span></div><div class="setting">ℹ️ <span style="margin:0">Tentang NAVITARA</span><span>›</span></div></div><p class="page-sub" style="margin-top:18px">NAVITARA BETA · Dibangun untuk Indonesia.</p></section>
-</main>
-<nav class="bottom-nav" aria-label="Navigasi utama"><button class="nav-item active" data-page="home" onclick="showPage('home')"><span class="nav-icon">⌂</span>Beranda</button><button class="nav-item" data-page="map-page" onclick="showPage('map-page')"><span class="nav-icon">⌖</span>Peta</button><button class="nav-item" data-page="explore" onclick="showPage('explore')"><span class="nav-icon">✧</span>Jelajahi</button><button class="nav-item" data-page="profile" onclick="showPage('profile')"><span class="nav-icon">☺</span>Profil</button></nav>
-<div class="toast" id="toast"></div>
+
+  <header class="appbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Logo NAVITARA">
+        <rect width="64" height="64" rx="15" fill="#0e6b4a"/>
+        <path d="M18 47V17M46 47V17" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><path d="M18 17l28 30" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 9"/>
+        <circle cx="18" cy="47" r="5" fill="#ffffff"/>
+        <rect x="41" y="12" width="10" height="10" rx="2.5" fill="#f0a35e"/>
+      </svg>
+      <span>
+        <span class="brand-name">NAVITARA</span>
+        <span class="brand-sub">Move with meaning</span>
+      </span>
+    </div>
+    <div class="appbar-actions">
+      <button class="icon-btn" id="bell-btn" aria-label="Notifikasi" onclick="openNotifications()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+        <i class="dot" id="bell-dot"></i>
+      </button>
+      <button class="icon-btn" aria-label="Profil" onclick="showPage('profile')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Beranda -->
+    <section class="page active" id="home">
+      <h1 data-i18n="homeTitle">Jalan lebih terarah.</h1>
+      <p class="page-sub" style="margin-bottom:4px" data-i18n="homeSub">Selamat datang di NAVITARA.</p>
+      <div class="route-rule" aria-hidden="true"><span class="dot-o"></span><span class="dash"></span><span class="sq-d"></span></div>
+
+      <div class="location">
+        <span class="pin">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        </span>
+        <span>
+          <small data-i18n="yourLocation">Lokasi kamu</small>
+          <strong id="loc-name">Belum diatur</strong>
+          <span class="loc-note" id="loc-note">Izinkan akses lokasi agar titik berangkatmu pas, atau pilih kota manual.</span>
+        </span>
+      </div>
+      <div class="loc-actions">
+        <button class="loc-btn primary" id="geo-btn" onclick="useMyLocation()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+          <span data-i18n="useMyLocation">Gunakan lokasi saya</span>
+        </button>
+        <button class="loc-btn ghost" onclick="openCityPicker('manual')" data-i18n="chooseManual">Pilih kota manual</button>
+      </div>
+
+      <div class="card">
+        <p class="card-title" data-i18n="whereTo">Mau pergi ke mana?</p>
+        <div class="route-fields">
+          <div class="field-wrap">
+            <label class="route-field">
+              <i class="marker"></i>
+              <input id="origin" placeholder="Pilih kota asal" data-i18n-ph="originPh" aria-label="Lokasi awal" autocomplete="off">
+            </label>
+            <div class="suggest" id="origin-suggest" role="listbox" aria-label="Saran kota asal"></div>
+          </div>
+          <button class="swap-btn" onclick="swapRoute()" aria-label="Tukar lokasi">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"/><path d="M4 14l3 3 3-3"/><path d="M17 20V7"/><path d="M14 10l3-3 3 3"/></svg>
+          </button>
+          <div class="field-wrap">
+            <label class="route-field">
+              <i class="marker end"></i>
+              <input id="destination" placeholder="Cari kota tujuan" data-i18n-ph="destPh" aria-label="Tujuan" autocomplete="off">
+            </label>
+            <div class="suggest" id="destination-suggest" role="listbox" aria-label="Saran kota tujuan"></div>
+          </div>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Moda perjalanan">
+          <button class="active" data-mode="drive" onclick="setMode('drive')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3h-2.5"/><path d="M4 19h2.5"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/><path d="M9.1 19h5.8"/></svg>
+            <span data-i18n="privateVehicle">Kendaraan pribadi</span>
+          </button>
+          <button data-mode="transit" onclick="setMode('transit')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14"/><path d="M8.5 20l2-3M15.5 20l-2-3"/><circle cx="9" cy="14.2" r=".6" fill="currentColor"/><circle cx="15" cy="14.2" r=".6" fill="currentColor"/></svg>
+            <span data-i18n="publicTransport">Transportasi umum</span>
+          </button>
+        </div>
+
+        <button class="primary-btn" onclick="planTrip()">
+          <span data-i18n="findTrip">Temukan perjalanan</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+        <div class="result" id="trip-result" role="status"></div>
+      </div>
+
+      <div class="section-head"><h2 data-i18n="popularRoutes">Rute populer</h2></div>
+      <div class="list" id="popular-routes"></div>
+
+      <div class="section-head">
+        <h2 data-i18n="quickExplore">Jelajahi cepat</h2>
+        <button class="link-btn" onclick="showPage('explore')" data-i18n="seeAll">Lihat semua</button>
+      </div>
+      <div class="shortcuts">
+        <button class="shortcut" onclick="openHubs('stasiun')">
+          <span class="tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14"/><path d="M8.5 20l2-3M15.5 20l-2-3"/><circle cx="9" cy="14.2" r=".6" fill="currentColor"/><circle cx="15" cy="14.2" r=".6" fill="currentColor"/></svg></span>
+          <span data-i18n="station">Stasiun</span>
+        </button>
+        <button class="shortcut" onclick="openHubs('terminal')">
+          <span class="tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16"/><circle cx="8" cy="19.5" r="1.5"/><circle cx="16" cy="19.5" r="1.5"/><path d="M9.5 19.5h5"/></svg></span>
+          <span data-i18n="terminal">Terminal</span>
+        </button>
+        <button class="shortcut" onclick="openHubs('bandara')">
+          <span class="tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5L3 11l1.5-1.5L11 11l3.5-6.5c.6-1.1 2.4-1 2.9.2.3.7.1 1.6-.4 2.3L13.5 12l1.5 6.5L13.5 20l-2-5-3 2H6l1.5-2.5z"/></svg></span>
+          <span data-i18n="airport">Bandara</span>
+        </button>
+        <button class="shortcut" onclick="openCategory('wisata')">
+          <span class="tile"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5.5-9 4 5.5L15 12l6 7z"/><circle cx="17.5" cy="6.5" r="2"/></svg></span>
+          <span data-i18n="tourism">Wisata</span>
+        </button>
+      </div>
+
+      <div class="promo">
+        <svg class="route-art" width="190" height="110" viewBox="0 0 190 110" fill="none" aria-hidden="true"><path d="M8 96 C 55 96, 60 30, 108 30 S 165 55, 180 18" stroke="#9fc9b4" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/><circle cx="8" cy="96" r="5" fill="#fff"/><rect x="175" y="13" width="10" height="10" rx="2" fill="#f0a35e"/></svg>
+        <span class="kicker" data-i18n="promoKicker">Kenali Indonesia</span>
+        <h3 data-i18n="promoTitle">Setiap perjalanan punya cerita.</h3>
+        <p data-i18n="promoSub">Temukan kemungkinan baru di setiap sudut Nusantara.</p>
+        <button onclick="showPage('explore')" data-i18n="exploreNow">Jelajahi sekarang</button>
+      </div>
+
+      <div class="section-head">
+        <h2 data-i18n="inspiration">Inspirasi perjalanan</h2>
+        <button class="link-btn" onclick="showPage('explore')" data-i18n="more">Lainnya</button>
+      </div>
+      <div class="list" id="inspiration-list"></div>
+    </section>
+
+    <!-- Peta -->
+    <section class="page" id="map-page">
+      <h1 data-i18n="mapTitle">Lihat sekelilingmu.</h1>
+      <p class="page-sub" data-i18n="mapSub">Ketuk penanda kota untuk menjadikannya tujuan.</p>
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-note" id="map-note"><b>Peta Nusantara</b><span data-i18n="mapData">Data peta dari OpenStreetMap</span></div>
+        <div class="map-fallback" id="map-fallback">
+          <div>
+            <b data-i18n="mapFailTitle">Peta belum bisa dimuat</b>
+            <p data-i18n="mapFailSub">Koneksi ke layanan peta gagal. Kamu tetap bisa memilih kota dari daftar di bawah.</p>
+            <button onclick="retryMap()" data-i18n="retry">Coba lagi</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-head map-cities"><h2 data-i18n="supportedCities">Kota yang didukung</h2></div>
+      <div class="list" id="map-city-list"></div>
+    </section>
+
+    <!-- Jelajahi -->
+    <section class="page" id="explore">
+      <h1 data-i18n="exploreTitle">Ada banyak yang bisa dijelajahi.</h1>
+      <p class="page-sub" data-i18n="exploreSub">Mulai dari kota besar hingga destinasi pilihan.</p>
+      <div class="chip-row" id="chip-row" role="group" aria-label="Kategori jelajahi">
+        <button class="chip active" data-cat="semua" data-i18n="catAll">Semua</button>
+        <button class="chip" data-cat="kota" data-i18n="catCity">Kota</button>
+        <button class="chip" data-cat="wisata" data-i18n="catTourism">Wisata</button>
+        <button class="chip" data-cat="transportasi" data-i18n="catTransport">Transportasi</button>
+      </div>
+      <div id="explore-content"></div>
+      <p class="photo-credit" id="photo-credit">Foto kota: Wikimedia Commons — Jakarta Panorama (Gunawan Kartapranata), Gedung Sate (Rahmatdenas), Tugu Monument (Chainwit.), Surabaya City Skyline (Rifky2011), Bajra Sandhi Denpasar (Anandajoti), lisensi CC BY/CC BY-SA.</p>
+
+      <div class="section-head"><h2 data-i18n="travelTips">Tips perjalanan</h2></div>
+      <div class="list">
+        <div class="tip"><span class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b data-i18n="tip1Title">Berangkat lebih awal</b><small data-i18n="tip1Sub">Untuk rute antarkota, sisihkan waktu cadangan 30–60 menit dari estimasi.</small></span></div>
+        <div class="tip"><span class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14"/><path d="M8.5 20l2-3M15.5 20l-2-3"/></svg></span><span><b data-i18n="tip2Title">Kereta untuk jarak jauh</b><small data-i18n="tip2Sub">Rute di atas 300 km umumnya lebih nyaman ditempuh kereta antarkota.</small></span></div>
+        <div class="tip"><span class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span><span><b data-i18n="tip3Title">Cek titik berangkat</b><small data-i18n="tip3Sub">Pastikan stasiun/terminal keberangkatan sesuai kota asalmu sebelum memesan.</small></span></div>
+      </div>
+    </section>
+
+    <!-- Profil -->
+    <section class="page" id="profile">
+      <h1 data-i18n="profile">Profil</h1>
+      <p class="page-sub" data-i18n="profileSub">Akun dan preferensi perjalananmu.</p>
+      <div class="profile-head">
+        <svg class="profile-avatar" viewBox="0 0 64 64" role="img" aria-label="Logo NAVITARA">
+          <rect width="64" height="64" rx="15" fill="#0e6b4a"/>
+          <path d="M18 47V17M46 47V17" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><path d="M18 17l28 30" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 9"/>
+          <circle cx="18" cy="47" r="5" fill="#ffffff"/>
+          <rect x="41" y="12" width="10" height="10" rx="2.5" fill="#f0a35e"/>
+        </svg>
+        <span><b data-i18n="explorer">Penjelajah NAVITARA</b><small data-i18n="explorerSub">Atur pengalaman perjalananmu</small></span>
+      </div>
+      <div class="stats">
+        <div class="stat"><small data-i18n="statSearches">Pencarian rute</small><b id="stat-searches">0</b></div>
+        <div class="stat"><small data-i18n="statFavorites">Rute favorit</small><b id="stat-favorites">0</b></div>
+        <div class="stat"><small data-i18n="statTopDest">Tujuan tersering</small><b id="stat-favorite" style="font-size:15px;padding-top:3px">—</b></div>
+      </div>
+
+      <div class="section-head" style="margin-top:6px">
+        <h2 data-i18n="savedRoutes">Rute tersimpan</h2>
+      </div>
+      <div class="list" id="favorites-list"></div>
+
+      <div class="section-head">
+        <h2 data-i18n="searchHistory">Riwayat pencarian</h2>
+        <button class="link-btn" id="clear-history" onclick="clearHistory()" data-i18n="clear">Hapus semua</button>
+      </div>
+      <div class="list" id="history-list"></div>
+
+      <div class="section-head"><h2 data-i18n="settings">Pengaturan</h2></div>
+      <div class="list">
+        <button class="row" onclick="openCityPicker('manual')">
+          <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+          <span class="texts"><b data-i18n="locationPref">Kota asal manual</b><small id="manual-city-value">Belum dipilih</small></span>
+          <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+        </button>
+        <div class="row" role="group" aria-label="Notifikasi perjalanan">
+          <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span>
+          <span class="texts"><b data-i18n="tripNotifications">Notifikasi perjalanan</b><small data-i18n="tripNotificationsSub">Info beta &amp; pengingat di aplikasi</small></span>
+          <button class="switch" id="notif-switch" role="switch" aria-checked="true" aria-label="Notifikasi perjalanan" onclick="toggleNotifications()"></button>
+        </div>
+        <button class="row" onclick="toggleLanguage()">
+          <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span>
+          <span class="texts"><b data-i18n="appLanguage">Bahasa aplikasi</b></span>
+          <span class="value" id="language-value">Indonesia</span>
+        </button>
+        <button class="row" onclick="openAbout()">
+          <span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span>
+          <span class="texts"><b data-i18n="about">Tentang NAVITARA</b></span>
+          <span class="chev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+        </button>
+      </div>
+      <p class="version-note">NAVITARA BETA · <span data-i18n="builtFor">Dibangun untuk Indonesia</span></p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <button class="nav-item active" data-page="home" onclick="showPage('home')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+      <span data-i18n="navHome">Beranda</span>
+    </button>
+    <button class="nav-item" data-page="map-page" onclick="showPage('map-page')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>
+      <span data-i18n="navMap">Peta</span>
+    </button>
+    <button class="nav-item" data-page="explore" onclick="showPage('explore')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/></svg>
+      <span data-i18n="navExplore">Jelajahi</span>
+    </button>
+    <button class="nav-item" data-page="profile" onclick="showPage('profile')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      <span data-i18n="profile">Profil</span>
+    </button>
+  </nav>
+
+  <div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="grab"></div>
+      <div id="sheet-content"></div>
+      <button class="sheet-close" onclick="closeSheet()" data-i18n="close">Tutup</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
 </div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let selectedMode='drive',mapInstance=null;
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===id));if(id==='map-page'){if(!mapInstance){mapInstance=L.map('map',{zoomControl:false}).setView([-2.5,118],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mapInstance);[['Jakarta',-6.2,106.8],['Bandung',-6.9,107.6],['Yogyakarta',-7.8,110.3],['Surabaya',-7.2,112.7],['Denpasar',-8.65,115.2],['Medan',3.59,98.67],['Makassar',-5.14,119.43]].forEach(c=>L.circleMarker([c[1],c[2]],{radius:5,color:'#176b50',fillColor:'#d5f36a',fillOpacity:1,weight:2}).addTo(mapInstance).bindTooltip(c[0]));}setTimeout(()=>mapInstance.invalidateSize(),80)}}
-function setMode(m){selectedMode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m))}
-function swapRoute(){const a=document.getElementById('origin'),b=document.getElementById('destination');const t=a.value;a.value=b.value;b.value=t}
-function planTrip(){const d=document.getElementById('destination').value.trim();if(!d){toast('Masukkan tujuan perjalanan dulu.');document.getElementById('destination').focus();return}toast(selectedMode==='drive'?'Pencarian rute kendaraan pribadi belum tersedia di versi beta.':'Data rute transportasi umum sedang disiapkan.')}
-function quickDestination(name){document.getElementById('destination').value=name;showPage('home');toast('Tujuan ditambahkan: '+name)}
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');toast('Kategori: '+c.textContent)}));
+'use strict';
+/* ================= Data kota ================= */
+var CITIES = [
+  {name:'Jakarta', province:'DKI Jakarta', tag:'Kota metropolitan', lat:-6.2088, lng:106.8456,
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Jakarta_Panorama.jpg?width=800', alt:'Monas dan skyline Jakarta',
+   wisata:'Monas & Kota Tua', hubs:{stasiun:'Stasiun Gambir', terminal:'Terminal Pulo Gebang', bandara:'Bandara Soekarno–Hatta'}},
+  {name:'Bandung', province:'Jawa Barat', tag:'Kota kreatif', lat:-6.9175, lng:107.6191,
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Gedung_Sate_Oktober_2024_-_Rahmatdenas.jpg?width=800', alt:'Gedung Sate Bandung',
+   wisata:'Gedung Sate & Jalan Braga', hubs:{stasiun:'Stasiun Bandung', terminal:'Terminal Leuwipanjang', bandara:'Bandara Husein Sastranegara'}},
+  {name:'Yogyakarta', province:'DI Yogyakarta', tag:'Kota budaya', lat:-7.7956, lng:110.3695,
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Jogja_-_Tugu_Monument_(2025)_-_img_06.jpg?width=800', alt:'Tugu Yogyakarta',
+   wisata:'Malioboro & Candi Prambanan', hubs:{stasiun:'Stasiun Tugu', terminal:'Terminal Giwangan', bandara:'Bandara YIA (Kulon Progo)'}},
+  {name:'Surabaya', province:'Jawa Timur', tag:'Kota pahlawan', lat:-7.2575, lng:112.7521,
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/Surabaya_City_Skyline_in_July_2025.jpg?width=800', alt:'Skyline Surabaya',
+   wisata:'Kota Lama & Jembatan Suramadu', hubs:{stasiun:'Stasiun Gubeng', terminal:'Terminal Purabaya', bandara:'Bandara Juanda'}},
+  {name:'Denpasar', province:'Bali', tag:'Gerbang Pulau Dewata', lat:-8.6705, lng:115.2126,
+   photo:'https://commons.wikimedia.org/wiki/Special:FilePath/010_View_North_from_the_Platform,_Bajra_Sandhi_Monument,_Denpasar_City,_Bali,_photograph_by_Anandajoti_Bhikkhu.jpg?width=800', alt:'Pemandangan dari Monumen Bajra Sandhi, Denpasar',
+   wisata:'Pantai Sanur & Bajra Sandhi', hubs:{stasiun:null, terminal:'Terminal Ubung', bandara:'Bandara Ngurah Rai'}},
+  {name:'Bekasi', province:'Jawa Barat', tag:'Kota penyangga Jakarta', lat:-6.2383, lng:106.9756,
+   wisata:'Danau Marakash & Hutan Kota', hubs:{stasiun:'Stasiun Bekasi', terminal:'Terminal Bekasi', bandara:'Bandara Halim Perdanakusuma (Jakarta)'}},
+  {name:'Semarang', province:'Jawa Tengah', tag:'Kota lumpia', lat:-6.9667, lng:110.4167,
+   wisata:'Kota Lama & Lawang Sewu', hubs:{stasiun:'Stasiun Tawang', terminal:'Terminal Mangkang', bandara:'Bandara Ahmad Yani'}},
+  {name:'Medan', province:'Sumatera Utara', tag:'Kota Melayu Deli', lat:3.5952, lng:98.6722,
+   wisata:'Istana Maimun & Danau Toba (dekat)', hubs:{stasiun:'Stasiun Medan', terminal:'Terminal Amplas', bandara:'Bandara Kualanamu'}},
+  {name:'Palembang', province:'Sumatera Selatan', tag:'Kota pempek', lat:-2.9761, lng:104.7754,
+   wisata:'Jembatan Ampera & Sungai Musi', hubs:{stasiun:'Stasiun Kertapati', terminal:'Terminal Alang-Alang Lebar', bandara:'Bandara Sultan Mahmud Badaruddin II'}},
+  {name:'Makassar', province:'Sulawesi Selatan', tag:'Kota daeng', lat:-5.1477, lng:119.4327,
+   wisata:'Pantai Losari & Fort Rotterdam', hubs:{stasiun:null, terminal:'Terminal Daya', bandara:'Bandara Sultan Hasanuddin'}}
+];
+var POPULAR = [['Jakarta','Bandung'],['Jakarta','Yogyakarta'],['Surabaya','Denpasar'],['Bandung','Yogyakarta']];
+var INSPIRATION = [['Bekasi','Bandung','Jelajahi kota kreatif Jawa Barat'],['Jakarta','Yogyakarta','Budaya, kuliner, dan cerita']];
+
+/* ================= Bahasa ================= */
+var I18N = {
+  id:{homeTitle:'Jalan lebih terarah.',homeSub:'Selamat datang di NAVITARA.',yourLocation:'Lokasi kamu',
+    useMyLocation:'Gunakan lokasi saya',chooseManual:'Pilih kota manual',whereTo:'Mau pergi ke mana?',
+    originPh:'Pilih kota asal',destPh:'Cari kota tujuan',privateVehicle:'Kendaraan pribadi',
+    publicTransport:'Transportasi umum',findTrip:'Temukan perjalanan',popularRoutes:'Rute populer',
+    quickExplore:'Jelajahi cepat',seeAll:'Lihat semua',station:'Stasiun',terminal:'Terminal',airport:'Bandara',
+    tourism:'Wisata',promoKicker:'Kenali Indonesia',promoTitle:'Setiap perjalanan punya cerita.',
+    promoSub:'Temukan kemungkinan baru di setiap sudut Nusantara.',exploreNow:'Jelajahi sekarang',
+    inspiration:'Inspirasi perjalanan',more:'Lainnya',mapTitle:'Lihat sekelilingmu.',
+    mapSub:'Ketuk penanda kota untuk menjadikannya tujuan.',mapData:'Data peta dari OpenStreetMap',
+    mapFailTitle:'Peta belum bisa dimuat',mapFailSub:'Koneksi ke layanan peta gagal. Kamu tetap bisa memilih kota dari daftar di bawah.',
+    retry:'Coba lagi',supportedCities:'Kota yang didukung',exploreTitle:'Ada banyak yang bisa dijelajahi.',
+    exploreSub:'Mulai dari kota besar hingga destinasi pilihan.',catAll:'Semua',catCity:'Kota',
+    catTourism:'Wisata',catTransport:'Transportasi',travelTips:'Tips perjalanan',
+    tip1Title:'Berangkat lebih awal',tip1Sub:'Untuk rute antarkota, sisihkan waktu cadangan 30–60 menit dari estimasi.',
+    tip2Title:'Kereta untuk jarak jauh',tip2Sub:'Rute di atas 300 km umumnya lebih nyaman ditempuh kereta antarkota.',
+    tip3Title:'Cek titik berangkat',tip3Sub:'Pastikan stasiun/terminal keberangkatan sesuai kota asalmu sebelum memesan.',
+    profile:'Profil',profileSub:'Akun dan preferensi perjalananmu.',explorer:'Penjelajah NAVITARA',
+    explorerSub:'Atur pengalaman perjalananmu',statSearches:'Pencarian rute',statFavorites:'Rute favorit',
+    statTopDest:'Tujuan tersering',savedRoutes:'Rute tersimpan',searchHistory:'Riwayat pencarian',
+    clear:'Hapus semua',settings:'Pengaturan',locationPref:'Kota asal manual',
+    tripNotifications:'Notifikasi perjalanan',tripNotificationsSub:'Info beta & pengingat di aplikasi',
+    appLanguage:'Bahasa aplikasi',about:'Tentang NAVITARA',builtFor:'Dibangun untuk Indonesia',
+    navHome:'Beranda',navMap:'Peta',navExplore:'Jelajahi',close:'Tutup'},
+  en:{homeTitle:'Travel with direction.',homeSub:'Welcome to NAVITARA.',yourLocation:'Your location',
+    useMyLocation:'Use my location',chooseManual:'Choose city manually',whereTo:'Where are you going?',
+    originPh:'Choose origin city',destPh:'Search destination city',privateVehicle:'Private vehicle',
+    publicTransport:'Public transport',findTrip:'Find trip',popularRoutes:'Popular routes',
+    quickExplore:'Quick explore',seeAll:'See all',station:'Station',terminal:'Terminal',airport:'Airport',
+    tourism:'Tourism',promoKicker:'Discover Indonesia',promoTitle:'Every journey has a story.',
+    promoSub:'Find new possibilities in every corner of the archipelago.',exploreNow:'Explore now',
+    inspiration:'Trip inspiration',more:'More',mapTitle:'Look around you.',
+    mapSub:'Tap a city marker to set it as your destination.',mapData:'Map data from OpenStreetMap',
+    mapFailTitle:'Map could not load',mapFailSub:'Connection to the map service failed. You can still pick a city from the list below.',
+    retry:'Try again',supportedCities:'Supported cities',exploreTitle:'Plenty to explore.',
+    exploreSub:'From big cities to hand-picked destinations.',catAll:'All',catCity:'Cities',
+    catTourism:'Tourism',catTransport:'Transport',travelTips:'Travel tips',
+    tip1Title:'Leave earlier',tip1Sub:'For intercity routes, allow 30–60 minutes beyond the estimate.',
+    tip2Title:'Trains for long distances',tip2Sub:'Routes over 300 km are usually more comfortable by intercity train.',
+    tip3Title:'Check your departure point',tip3Sub:'Make sure your departure station/terminal matches your origin city before booking.',
+    profile:'Profile',profileSub:'Your account and travel preferences.',explorer:'NAVITARA Explorer',
+    explorerSub:'Set up your travel experience',statSearches:'Route searches',statFavorites:'Saved routes',
+    statTopDest:'Top destination',savedRoutes:'Saved routes',searchHistory:'Search history',
+    clear:'Clear all',settings:'Settings',locationPref:'Manual origin city',
+    tripNotifications:'Trip notifications',tripNotificationsSub:'Beta info & in-app reminders',
+    appLanguage:'App language',about:'About NAVITARA',builtFor:'Built for Indonesia',
+    navHome:'Home',navMap:'Map',navExplore:'Explore',close:'Close'}
+};
+
+/* ================= State & penyimpanan ================= */
+function store(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
+
+var settings = Object.assign({manualCity:null, notif:true, lang:'id', notifSeen:false},
+  store('navitara-settings', {}));
+var userLocation = store('navitara-location', null); /* {city, distKm, source, ts} */
+var selectedMode = 'drive';
+var currentCategory = 'semua';
+var hubFilter = null;
+var lastRoute = null; /* {from, to} objek kota */
+var mapInstance = null, routeLine = null, mapMarkers = {};
+
+function lang(){ return settings.lang === 'en' ? 'en' : 'id'; }
+function t(key){ return (I18N[lang()] && I18N[lang()][key]) || I18N.id[key] || key; }
+function pick(idText, enText){ return lang() === 'en' ? enText : idText; }
+
+/* ================= Util ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function haversineKm(a, b){
+  var R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLng = (b.lng-a.lng)*Math.PI/180;
+  var h = Math.sin(dLat/2)*Math.sin(dLat/2)
+    + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function fmtKm(km){ return Math.round(km).toLocaleString(lang()==='en'?'en-US':'id-ID') + ' km'; }
+function fmtDur(hours){
+  if(hours < 1) return Math.max(5, Math.round(hours*60/5)*5) + (lang()==='en'?' min':' mnt');
+  var h = Math.floor(hours), m = Math.round((hours-h)*60/5)*5;
+  if(m === 60){ h++; m = 0; }
+  var jam = lang()==='en' ? 'h' : 'jam', mnt = lang()==='en' ? 'min' : 'mnt';
+  return m ? h+' '+jam+' '+m+' '+mnt : h+' '+jam;
+}
+function cityByName(name){
+  for(var i=0;i<CITIES.length;i++) if(CITIES[i].name === name) return CITIES[i];
+  return null;
+}
+function findCity(text){
+  var s = (text||'').trim().toLowerCase();
+  if(!s) return null;
+  for(var i=0;i<CITIES.length;i++)
+    if(CITIES[i].name.toLowerCase() === s) return CITIES[i];
+  for(var j=0;j<CITIES.length;j++)
+    if(s.indexOf(CITIES[j].name.toLowerCase()) !== -1) return CITIES[j];
+  return null;
+}
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+var CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+var PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+var ROUTE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c6 0 4-14 12-14" stroke-dasharray="0.1 3.2"/><circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><rect x="15.4" y="3.4" width="3.4" height="3.4" rx="0.8" fill="#d96c2c" stroke="none"/></svg>';
+var TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
+
+/* ================= Navigasi ================= */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.toggle('active', p.id === id); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.toggle('active', n.dataset.page === id); });
+  window.scrollTo(0,0);
+  if(id === 'map-page') initMap();
+  if(id === 'profile') renderProfile();
+}
+
+/* ================= Lokasi pengguna ================= */
+function renderLocation(){
+  var nameEl = $('loc-name'), noteEl = $('loc-note');
+  if(userLocation && cityByName(userLocation.city)){
+    nameEl.textContent = userLocation.city + ', ' + cityByName(userLocation.city).province;
+    if(userLocation.source === 'gps'){
+      noteEl.textContent = pick('Kota terdekat dari posisimu (±' + fmtKm(userLocation.distKm) + '), dari izin lokasi perangkat.',
+        'Nearest city to your position (±' + fmtKm(userLocation.distKm) + '), from device location permission.');
+    } else {
+      noteEl.textContent = pick('Dipilih manual olehmu.', 'Chosen manually by you.');
+    }
+  } else {
+    nameEl.textContent = pick('Belum diatur', 'Not set yet');
+    noteEl.textContent = pick('Izinkan akses lokasi agar titik berangkatmu pas, atau pilih kota manual.',
+      'Allow location access so your starting point is accurate, or pick a city manually.');
+  }
+  $('manual-city-value').textContent = settings.manualCity || pick('Belum dipilih', 'Not chosen');
+}
+function setOriginCity(city, source, distKm){
+  userLocation = {city: city.name, source: source, distKm: distKm || 0, ts: Date.now()};
+  save('navitara-location', userLocation);
+  if(source === 'manual'){ settings.manualCity = city.name; save('navitara-settings', settings); }
+  $('origin').value = city.name;
+  renderLocation();
+}
+function useMyLocation(){
+  var btn = $('geo-btn');
+  if(!('geolocation' in navigator)){
+    toast(pick('Perangkat ini tidak mendukung akses lokasi. Pilih kota manual ya.',
+            'This device does not support location access. Please pick a city manually.'));
+    openCityPicker('manual');
+    return;
+  }
+  var original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>'
+    + pick('Mencari lokasimu…', 'Finding your location…') + '</span>';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    btn.disabled = false; btn.innerHTML = original;
+    var here = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    var nearest = null, best = Infinity;
+    CITIES.forEach(function(c){
+      var d = haversineKm(here, c);
+      if(d < best){ best = d; nearest = c; }
+    });
+    setOriginCity(nearest, 'gps', best);
+    if(best > 300){
+      toast(pick('Posisimu jauh dari kota yang didukung. Kota terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
+              'You are far from supported cities. Nearest: ' + nearest.name + ' (±' + fmtKm(best) + ').'));
+    } else {
+      toast(pick('Lokasi ditemukan. Kota terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
+              'Location found. Nearest city: ' + nearest.name + ' (±' + fmtKm(best) + ').'));
+    }
+  }, function(err){
+    btn.disabled = false; btn.innerHTML = original;
+    var msg = err && err.code === 1
+      ? pick('Izin lokasi ditolak. Kamu bisa mengizinkannya di pengaturan browser, atau pilih kota manual di bawah ini.',
+          'Location permission denied. You can allow it in browser settings, or pick a city manually below.')
+      : pick('Lokasi tidak bisa ditentukan saat ini. Pilih kota manual di bawah ini ya.',
+          'Your location could not be determined right now. Please pick a city manually below.');
+    openCityPicker('manual', msg);
+  }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
+}
+
+/* ================= Sheet ================= */
+function openSheet(html){
+  $('sheet-content').innerHTML = html;
+  $('overlay').classList.add('show');
+}
+function closeSheet(){ $('overlay').classList.remove('show'); }
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+
+function openCityPicker(purpose, message){
+  var rows = CITIES.map(function(c){
+    var active = userLocation && userLocation.city === c.name;
+    return '<button class="row" onclick="pickCity(\'' + c.name + '\')">'
+      + '<span class="tile">' + PIN + '</span>'
+      + '<span class="texts"><b>' + c.name + '</b><small>' + c.province + ' · ' + c.tag + '</small></span>'
+      + (active ? '<span class="value" style="color:var(--accent);font-weight:700">'
+          + pick('Dipakai','In use') + '</span>' : '<span class="chev">' + CHEV + '</span>')
+      + '</button>';
+  }).join('');
+  openSheet('<h3 id="sheet-title">' + pick('Pilih kota asal', 'Choose origin city') + '</h3>'
+    + '<p class="sheet-sub">' + (message || pick('Kota ini dipakai sebagai titik berangkat dan tersimpan di perangkat ini.',
+        'This city is used as your starting point and saved on this device.')) + '</p>'
+    + '<div class="list">' + rows + '</div>');
+}
+function pickCity(name){
+  var city = cityByName(name);
+  if(!city) return;
+  setOriginCity(city, 'manual', 0);
+  closeSheet();
+  showPage('home');
+  toast(pick('Kota asal diatur ke ' + name + ' (manual).', 'Origin city set to ' + name + ' (manual).'));
+}
+
+function openNotifications(){
+  settings.notifSeen = true; save('navitara-settings', settings);
+  $('bell-dot').style.display = 'none';
+  var history = store('navitara-history', []);
+  var items = [];
+  items.push({title: pick('NAVITARA masih beta', 'NAVITARA is still in beta'),
+    sub: pick('Estimasi jarak & durasi bersifat kasar dari jarak antarkota, belum rute jalan sebenarnya.',
+           'Distance & duration estimates are rough intercity figures, not real road routes yet.')});
+  if(userLocation){
+    items.push({title: pick('Titik berangkat: ' + userLocation.city, 'Starting point: ' + userLocation.city),
+      sub: userLocation.source === 'gps'
+        ? pick('Dari izin lokasi perangkat, kota terdekat ±' + fmtKm(userLocation.distKm) + '.',
+            'From device location permission, nearest city ±' + fmtKm(userLocation.distKm) + '.')
+        : pick('Dipilih manual olehmu.', 'Chosen manually by you.')});
+  } else {
+    items.push({title: pick('Lokasi belum diatur', 'Location not set yet'),
+      sub: pick('Izinkan akses lokasi di Beranda agar titik berangkatmu pas, atau pilih kota manual.',
+             'Allow location access on Home so your starting point is accurate, or pick a city manually.')});
+  }
+  if(history.length){
+    items.push({title: pick('Pencarian terakhir: ' + history[0].from + ' → ' + history[0].to,
+                          'Last search: ' + history[0].from + ' → ' + history[0].to),
+      sub: history[0].when + ' · ' + history[0].km});
+  }
+  if(!settings.notif){
+    items.push({title: pick('Notifikasi dimatikan', 'Notifications are off'),
+      sub: pick('Kamu mematikannya di Profil → Pengaturan.', 'You turned them off in Profile → Settings.')});
+  }
+  var bell = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>';
+  openSheet('<h3 id="sheet-title">' + pick('Notifikasi', 'Notifications') + '</h3>'
+    + '<p class="sheet-sub">' + pick('Info aplikasi untukmu, langsung dari data di perangkat ini.',
+        'App info for you, straight from data on this device.') + '</p>'
+    + items.map(function(n){
+        return '<div class="notif-item"><span class="tile">' + bell + '</span><span><b>'
+          + esc(n.title) + '</b><small>' + esc(n.sub) + '</small></span></div>';
+      }).join(''));
+}
+
+function openAbout(){
+  openSheet('<div class="about-logo">'
+    + '<svg viewBox="0 0 64 64" role="img" aria-label="Logo NAVITARA"><rect width="64" height="64" rx="15" fill="#0e6b4a"/>'
+    + '<path d="M18 47V17M46 47V17" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><path d="M18 17l28 30" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 9"/>'
+    + '<circle cx="18" cy="47" r="5" fill="#ffffff"/><rect x="41" y="12" width="10" height="10" rx="2.5" fill="#f0a35e"/></svg>'
+    + '<span><b style="font-size:17px">NAVITARA</b><br><small style="color:var(--muted)">Move with meaning · Beta</small></span></div>'
+    + '<h3 id="sheet-title" style="position:absolute;left:-9999px">Tentang NAVITARA</h3>'
+    + '<p class="body">' + pick('NAVITARA adalah platform mobilitas Indonesia versi beta: perencana perjalanan antarkota, peta Nusantara, dan jelajah kota dengan foto asli.',
+        'NAVITARA is a beta Indonesian mobility platform: intercity trip planner, archipelago map, and city exploring with real photos.') + '</p>'
+    + '<p class="body">' + pick('Logo kami adalah huruf N yang digambar sebagai garis rute putus-putus: titik putih asal perjalanan, kotak oranye tujuan.',
+        'Our logo is the letter N drawn as a dashed route line: the white dot is your origin, the orange square your destination.') + '</p>'
+    + '<p class="body">' + pick('Estimasi jarak dihitung dari jarak garis lurus antarkota dan masih kasar. Data peta © OpenStreetMap, foto kota dari Wikimedia Commons (CC BY/CC BY-SA). Riwayat, favorit, dan pengaturan tersimpan hanya di perangkat ini.',
+        'Distance estimates use straight-line intercity distance and are still rough. Map data © OpenStreetMap, city photos from Wikimedia Commons (CC BY/CC BY-SA). History, favorites, and settings are stored only on this device.') + '</p>');
+}
+
+/* ================= Perencana perjalanan ================= */
+function setMode(m){
+  selectedMode = m;
+  document.querySelectorAll('.segmented button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.mode === m);
+  });
+  if(lastRoute) renderResult(lastRoute.from, lastRoute.to, false);
+}
+function swapRoute(){
+  var a = $('origin'), b = $('destination'), tmp = a.value;
+  a.value = b.value; b.value = tmp;
+  hideSuggest('origin'); hideSuggest('destination');
+}
+function useRoute(fromName, toName){
+  $('origin').value = fromName;
+  $('destination').value = toName;
+  showPage('home');
+  planTrip();
+}
+function setDestination(name){
+  $('destination').value = name;
+  showPage('home');
+  if(findCity($('origin').value)) planTrip();
+  else toast(pick('Tujuan: ' + name + '. Sekarang atur kota asalmu ya.',
+               'Destination: ' + name + '. Now set your origin city.'));
+}
+
+function planTrip(){
+  var oText = $('origin').value.trim(), dText = $('destination').value.trim();
+  var box = $('trip-result');
+  if(!dText){
+    toast(pick('Masukkan tujuan perjalanan dulu.', 'Enter a destination first.'));
+    $('destination').focus();
+    return;
+  }
+  if(!oText){
+    openCityPicker('manual', pick('Atur kota asal dulu ya — izinkan lokasi di Beranda, atau pilih manual di bawah ini.',
+      'Set your origin city first — allow location on Home, or pick manually below.'));
+    return;
+  }
+  var from = findCity(oText), to = findCity(dText);
+  if(!from || !to){
+    box.className = 'result show';
+    box.innerHTML = '<div class="r-route">' + pick('Kota belum dikenali', 'City not recognized') + '</div>'
+      + '<p class="r-note">' + pick('Estimasi beta baru mencakup: ', 'Beta estimates currently cover: ')
+      + CITIES.map(function(c){ return c.name; }).join(', ')
+      + pick('. Ketik nama kota, lalu pilih dari saran yang muncul.', '. Type a city name, then pick from the suggestions.') + '</p>';
+    lastRoute = null;
+    return;
+  }
+  if(from.name === to.name){
+    toast(pick('Kota asal dan tujuan sama. Pilih tujuan lain ya.', 'Origin and destination are the same. Pick another destination.'));
+    return;
+  }
+  $('origin').value = from.name;
+  $('destination').value = to.name;
+  renderResult(from, to, true);
+}
+
+function isFavorite(fromName, toName){
+  return store('navitara-favorites', []).some(function(f){ return f.from === fromName && f.to === toName; });
+}
+function renderResult(from, to, record){
+  lastRoute = {from: from, to: to};
+  var straight = haversineKm(from, to);
+  var roadKm = straight * 1.25;
+  var driveH = roadKm / 55;
+  var transitH = straight / 65 + 0.75;
+  var mainH = selectedMode === 'drive' ? driveH : transitH;
+  var fav = isFavorite(from.name, to.name);
+  var box = $('trip-result');
+  box.className = 'result show';
+  box.innerHTML = '<div class="r-route">' + from.name + ' → ' + to.name + '</div>'
+    + '<div class="r-grid">'
+    + '<div class="r-cell"><small>' + pick('Jarak garis lurus','Straight-line distance') + '</small><b>' + fmtKm(straight) + '</b></div>'
+    + '<div class="r-cell"><small>' + pick('Estimasi durasi','Estimated duration') + '</small><b>±' + fmtDur(mainH) + '</b></div>'
+    + '<div class="r-cell"><small>' + pick('Kendaraan pribadi','Private vehicle') + '</small><b>±' + fmtDur(driveH) + '</b></div>'
+    + '<div class="r-cell"><small>' + pick('Transportasi umum','Public transport') + '</small><b>±' + fmtDur(transitH) + '</b></div>'
+    + '</div>'
+    + '<p class="r-note">' + pick('Estimasi kasar versi beta dari jarak antarkota, bukan rute jalan sebenarnya. Jarak darat diperkirakan ±' + fmtKm(roadKm) + '; waktu tempuh asli tergantung rute, moda, dan lalu lintas.',
+        'Rough beta estimate from intercity distance, not a real road route. Road distance is estimated at ±' + fmtKm(roadKm) + '; actual travel time depends on route, mode, and traffic.') + '</p>'
+    + '<div class="r-actions">'
+    + '<button id="fav-btn" class="' + (fav ? 'saved' : '') + '" onclick="toggleFavorite()" aria-pressed="' + fav + '">'
+    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (fav ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5l-7.5-4.7C2.6 14 2 12.3 2 10.6 2 7.9 4.1 6 6.7 6c1.7 0 3.3.9 4.3 2.3h2C14 6.9 15.6 6 17.3 6 19.9 6 22 7.9 22 10.6c0 1.7-.6 3.4-2.5 5.2z" transform="scale(0.92) translate(1,0)"/></svg>'
+    + (fav ? pick('Tersimpan','Saved') : pick('Simpan rute','Save route')) + '</button>'
+    + '<button onclick="viewRouteOnMap()">'
+    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>'
+    + pick('Lihat di peta','View on map') + '</button>'
+    + '</div>';
+  if(record){
+    var history = store('navitara-history', []);
+    var entry = {from: from.name, to: to.name, km: fmtKm(straight),
+      when: new Date().toLocaleDateString(lang()==='en'?'en-GB':'id-ID',
+        {day:'numeric', month:'short', year:'numeric'})};
+    if(!history.length || history[0].from !== entry.from || history[0].to !== entry.to){
+      history.unshift(entry);
+      save('navitara-history', history.slice(0, 20));
+    }
+  }
+  updateMapRoute();
+}
+function toggleFavorite(){
+  if(!lastRoute) return;
+  var favs = store('navitara-favorites', []);
+  var idx = -1;
+  favs.forEach(function(f, i){ if(f.from === lastRoute.from.name && f.to === lastRoute.to.name) idx = i; });
+  if(idx >= 0){
+    favs.splice(idx, 1);
+    toast(pick('Rute dihapus dari favorit.', 'Route removed from favorites.'));
+  } else {
+    favs.unshift({from: lastRoute.from.name, to: lastRoute.to.name,
+      km: fmtKm(haversineKm(lastRoute.from, lastRoute.to))});
+    toast(pick('Rute tersimpan di Profil.', 'Route saved in Profile.'));
+  }
+  save('navitara-favorites', favs);
+  renderResult(lastRoute.from, lastRoute.to, false);
+  renderProfile();
+}
+
+/* Autocomplete kota */
+function hideSuggest(which){ $(which + '-suggest').classList.remove('show'); }
+function setupSuggest(which){
+  var input = $(which), box = $(which + '-suggest');
+  function render(){
+    var q = input.value.trim().toLowerCase();
+    var matches = CITIES.filter(function(c){
+      return !q || c.name.toLowerCase().indexOf(q) !== -1
+        || c.province.toLowerCase().indexOf(q) !== -1;
+    });
+    if(!matches.length){
+      box.innerHTML = '<div class="empty-note">' + pick('Tidak ada kota yang cocok. Coba nama lain.',
+        'No matching city. Try another name.') + '</div>';
+    } else {
+      box.innerHTML = matches.map(function(c){
+        return '<button type="button" role="option" data-city="' + c.name + '">'
+          + '<span class="s-pin">' + PIN + '</span><span><b>' + c.name + '</b><small>'
+          + c.province + ' · ' + c.tag + '</small></span></button>';
+      }).join('');
+      box.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('mousedown', function(e){
+          e.preventDefault();
+          input.value = b.dataset.city;
+          hideSuggest(which);
+          if(which === 'origin' && findCity($('destination').value)) planTrip();
+          if(which === 'destination' && findCity($('origin').value)) planTrip();
+        });
+      });
+    }
+    box.classList.add('show');
+  }
+  input.addEventListener('focus', render);
+  input.addEventListener('input', render);
+  input.addEventListener('blur', function(){ setTimeout(function(){ hideSuggest(which); }, 150); });
+}
+
+/* ================= Beranda: rute populer & inspirasi ================= */
+function routeRow(fromName, toName, sub){
+  var a = cityByName(fromName), b = cityByName(toName);
+  var km = haversineKm(a, b);
+  return '<button class="row route-row" onclick="useRoute(\'' + fromName + '\',\'' + toName + '\')">'
+    + '<span class="tile">' + ROUTE_ICON + '</span>'
+    + '<span class="texts"><b>' + fromName + ' → ' + toName + '</b><small>' + esc(sub) + '</small></span>'
+    + '<span class="dist"><b>' + fmtKm(km) + '</b><small>±' + fmtDur(km*1.25/55) + ' '
+    + pick('darat','by road') + '</small></span></button>';
+}
+function renderHomeLists(){
+  $('popular-routes').innerHTML = POPULAR.map(function(r){
+    return routeRow(r[0], r[1], pick('Estimasi beta, garis lurus', 'Beta estimate, straight line'));
+  }).join('');
+  $('inspiration-list').innerHTML = INSPIRATION.map(function(r){
+    return routeRow(r[0], r[1], r[2]);
+  }).join('');
+}
+
+/* ================= Jelajahi ================= */
+function cityCard(c, sub){
+  var photo = c.photo
+    ? '<span class="city-photo"><span class="initial">' + c.name.charAt(0) + '</span>'
+      + '<img src="' + c.photo + '" alt="' + esc(c.alt || c.name) + '" loading="lazy" onerror="this.remove()"></span>'
+    : '';
+  return '<button class="city-card" onclick="setDestination(\'' + c.name + '\')" aria-label="'
+    + pick('Jadikan ','Set ') + c.name + pick(' sebagai tujuan',' as destination') + '">'
+    + photo
+    + '<span class="city-meta"><span><b>' + c.name + '</b><small>' + esc(sub) + '</small></span>'
+    + '<span class="chev">' + CHEV + '</span></span></button>';
+}
+function cityRow(c, sub){
+  return '<button class="row" onclick="setDestination(\'' + c.name + '\')">'
+    + '<span class="tile">' + PIN + '</span>'
+    + '<span class="texts"><b>' + c.name + '</b><small>' + esc(sub) + '</small></span>'
+    + '<span class="chev">' + CHEV + '</span></button>';
+}
+var HUB_LABEL = {stasiun:['Stasiun','Station'], terminal:['Terminal','Terminal'], bandara:['Bandara','Airport']};
+function hubRows(type){
+  return CITIES.map(function(c){
+    var hub = c.hubs[type];
+    var label = lang()==='en' ? HUB_LABEL[type][1] : HUB_LABEL[type][0];
+    if(!hub){
+      return '<div class="row" aria-disabled="true"><span class="tile">' + PIN + '</span>'
+        + '<span class="texts"><span class="hub-tag">' + label + ' · ' + c.name + '</span>'
+        + '<b style="color:var(--muted);font-weight:500">'
+        + (type === 'stasiun'
+            ? pick('Tidak ada stasiun kereta antarkota', 'No intercity train station')
+            : pick('Tidak tersedia', 'Not available'))
+        + '</b></span></div>';
+    }
+    return '<button class="row" onclick="setDestination(\'' + c.name + '\')">'
+      + '<span class="tile">' + PIN + '</span>'
+      + '<span class="texts"><span class="hub-tag">' + label + ' · ' + c.name + '</span>'
+      + '<b>' + esc(hub) + '</b></span>'
+      + '<span class="chev">' + CHEV + '</span></button>';
+  }).join('');
+}
+function renderExplore(){
+  var box = $('explore-content');
+  var photoCities = CITIES.filter(function(c){ return c.photo; });
+  var otherCities = CITIES.filter(function(c){ return !c.photo; });
+  $('photo-credit').style.display =
+    (currentCategory === 'semua' || currentCategory === 'kota' || currentCategory === 'wisata') ? '' : 'none';
+
+  if(currentCategory === 'kota'){
+    box.innerHTML = photoCities.map(function(c){
+      return cityCard(c, c.province + ' · ' + c.tag);
+    }).join('')
+    + '<div class="section-head"><h2>' + pick('Kota lain','Other cities') + '</h2></div>'
+    + '<div class="list">' + otherCities.map(function(c){
+        return cityRow(c, c.province + ' · ' + c.tag);
+      }).join('') + '</div>';
+  } else if(currentCategory === 'wisata'){
+    box.innerHTML = photoCities.map(function(c){
+      return cityCard(c, c.wisata + ' · ' + c.province);
+    }).join('')
+    + '<div class="list">' + otherCities.map(function(c){
+        return cityRow(c, c.wisata + ' · ' + c.province);
+      }).join('') + '</div>';
+  } else if(currentCategory === 'transportasi'){
+    var types = hubFilter ? [hubFilter] : ['stasiun','terminal','bandara'];
+    box.innerHTML = types.map(function(type){
+      var label = lang()==='en' ? HUB_LABEL[type][1] : HUB_LABEL[type][0];
+      return '<div class="section-head" style="margin-top:' + (type === types[0] ? '2px' : '28px') + '"><h2>'
+        + label + '</h2></div><div class="list">' + hubRows(type) + '</div>';
+    }).join('')
+    + '<p class="photo-credit">' + pick('Nama stasiun/terminal/bandara utama tiap kota. Ketuk untuk menjadikannya kota tujuan.',
+        'Main station/terminal/airport for each city. Tap to set it as your destination city.') + '</p>';
+  } else {
+    box.innerHTML = photoCities.map(function(c){
+      return cityCard(c, c.province + ' · ' + c.tag);
+    }).join('')
+    + '<div class="section-head"><h2>' + pick('Kota lain','Other cities') + '</h2></div>'
+    + '<div class="list">' + otherCities.map(function(c){
+        return cityRow(c, c.province + ' · ' + c.tag);
+      }).join('') + '</div>';
+  }
+}
+function setCategory(cat){
+  currentCategory = cat;
+  if(cat !== 'transportasi') hubFilter = null;
+  document.querySelectorAll('#chip-row .chip').forEach(function(ch){
+    ch.classList.toggle('active', ch.dataset.cat === cat);
+  });
+  renderExplore();
+}
+function openCategory(cat){ setCategory(cat); showPage('explore'); }
+function openHubs(type){
+  hubFilter = type;
+  setCategory('transportasi');
+  hubFilter = type;
+  renderExplore();
+  showPage('explore');
+}
+
+/* ================= Peta ================= */
+function renderMapCityList(){
+  $('map-city-list').innerHTML = CITIES.map(function(c){
+    return cityRow(c, c.province + ' · ' + c.tag);
+  }).join('');
+}
+function initMap(){
+  if(!window.L){
+    $('map-fallback').classList.add('show');
+    $('map-note').style.display = 'none';
+    return;
+  }
+  $('map-fallback').classList.remove('show');
+  $('map-note').style.display = '';
+  if(!mapInstance){
+    mapInstance = L.map('map', {zoomControl:false}).setView([-2.5, 118], 4);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom:18, attribution:'© OpenStreetMap'
+    }).addTo(mapInstance);
+    CITIES.forEach(function(c){
+      var marker = L.circleMarker([c.lat, c.lng], {
+        radius:7, color:'#ffffff', weight:2, fillColor:'#0e6b4a', fillOpacity:1
+      }).addTo(mapInstance).bindTooltip(c.name);
+      marker.on('click', function(){ setDestination(c.name); });
+      mapMarkers[c.name] = marker;
+    });
+    if(userLocation && cityByName(userLocation.city)){
+      var home = cityByName(userLocation.city);
+      L.circleMarker([home.lat, home.lng], {
+        radius:11, color:'#0e6b4a', weight:2, fillColor:'#0e6b4a', fillOpacity:0.18
+      }).addTo(mapInstance).bindTooltip(pick('Kamu di sekitar ','You are near ') + home.name);
+    }
+  }
+  updateMapRoute();
+  setTimeout(function(){ if(mapInstance) mapInstance.invalidateSize(); }, 80);
+}
+function updateMapRoute(){
+  if(!mapInstance || !window.L) return;
+  if(routeLine){ mapInstance.removeLayer(routeLine); routeLine = null; }
+  if(!lastRoute) return;
+  var a = lastRoute.from, b = lastRoute.to;
+  routeLine = L.polyline([[a.lat,a.lng],[b.lat,b.lng]], {
+    color:'#0e6b4a', weight:3, dashArray:'2 7', lineCap:'round'
+  }).addTo(mapInstance);
+  mapInstance.fitBounds(routeLine.getBounds(), {padding:[36,36]});
+  $('map-note').innerHTML = '<b>' + a.name + ' → ' + b.name + '</b><span>'
+    + fmtKm(haversineKm(a,b)) + ' · ' + pick('garis lurus, estimasi beta','straight line, beta estimate') + '</span>';
+}
+function viewRouteOnMap(){ showPage('map-page'); }
+function retryMap(){
+  if(window.L){ initMap(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  s.onload = function(){ initMap(); };
+  s.onerror = function(){
+    toast(pick('Peta masih belum bisa dimuat. Periksa koneksimu ya.',
+            'The map still cannot load. Please check your connection.'));
+  };
+  document.head.appendChild(s);
+}
+
+/* ================= Profil & pengaturan ================= */
+function renderProfile(){
+  var history = store('navitara-history', []);
+  var favs = store('navitara-favorites', []);
+  $('stat-searches').textContent = history.length;
+  $('stat-favorites').textContent = favs.length;
+  var counts = {}, fav = '—', best = 0;
+  history.forEach(function(e){
+    counts[e.to] = (counts[e.to]||0) + 1;
+    if(counts[e.to] > best){ best = counts[e.to]; fav = e.to; }
+  });
+  $('stat-favorite').textContent = fav;
+
+  $('favorites-list').innerHTML = favs.length ? favs.map(function(f, i){
+    return '<div class="row route-row">'
+      + '<button class="texts" style="text-align:left;flex:1;min-width:0" onclick="useRoute(\''
+      + f.from + '\',\'' + f.to + '\')"><b>' + f.from + ' → ' + f.to + '</b><small>'
+      + pick('Ketuk untuk menghitung ulang','Tap to recalculate') + '</small></button>'
+      + '<span class="dist"><b>' + esc(f.km) + '</b></span>'
+      + '<button class="del" aria-label="' + pick('Hapus rute favorit ','Remove saved route ')
+      + f.from + ' → ' + f.to + '" onclick="removeFavorite(' + i + ')">' + TRASH + '</button></div>';
+  }).join('')
+  : '<div class="empty-note">' + pick('Belum ada rute tersimpan. Cari rute di Beranda, lalu ketuk "Simpan rute".',
+      'No saved routes yet. Search a route on Home, then tap "Save route".') + '</div>';
+
+  $('history-list').innerHTML = history.length ? history.slice(0, 8).map(function(e, i){
+    return '<div class="row route-row">'
+      + '<button class="texts" style="text-align:left;flex:1;min-width:0" onclick="useRoute(\''
+      + e.from + '\',\'' + e.to + '\')"><b>' + e.from + ' → ' + e.to + '</b><small>' + esc(e.when) + '</small></button>'
+      + '<span class="dist"><b>' + esc(e.km) + '</b></span>'
+      + '<button class="del" aria-label="' + pick('Hapus riwayat ','Delete history entry ')
+      + e.from + ' → ' + e.to + '" onclick="removeHistory(' + i + ')">' + TRASH + '</button></div>';
+  }).join('')
+  : '<div class="empty-note">' + pick('Belum ada pencarian. Rute yang kamu cari akan tersimpan di sini, di perangkat ini saja.',
+      'No searches yet. Routes you search will be saved here, on this device only.') + '</div>';
+  $('clear-history').style.display = history.length ? '' : 'none';
+
+  var sw = $('notif-switch');
+  sw.classList.toggle('on', !!settings.notif);
+  sw.setAttribute('aria-checked', settings.notif ? 'true' : 'false');
+  $('language-value').textContent = lang() === 'en' ? 'English' : 'Indonesia';
+  renderLocation();
+}
+function removeFavorite(i){
+  var favs = store('navitara-favorites', []);
+  favs.splice(i, 1);
+  save('navitara-favorites', favs);
+  renderProfile();
+  if(lastRoute) renderResult(lastRoute.from, lastRoute.to, false);
+  toast(pick('Rute favorit dihapus.', 'Saved route removed.'));
+}
+function removeHistory(i){
+  var history = store('navitara-history', []);
+  history.splice(i, 1);
+  save('navitara-history', history);
+  renderProfile();
+  toast(pick('Riwayat dihapus.', 'History entry deleted.'));
+}
+function clearHistory(){
+  save('navitara-history', []);
+  renderProfile();
+  toast(pick('Semua riwayat pencarian dihapus.', 'All search history cleared.'));
+}
+function toggleNotifications(){
+  settings.notif = !settings.notif;
+  save('navitara-settings', settings);
+  renderProfile();
+  $('bell-dot').style.display = (settings.notif && !settings.notifSeen) ? '' : 'none';
+  toast(settings.notif
+    ? pick('Notifikasi perjalanan dinyalakan.', 'Trip notifications turned on.')
+    : pick('Notifikasi perjalanan dimatikan.', 'Trip notifications turned off.'));
+}
+function toggleLanguage(){
+  settings.lang = lang() === 'en' ? 'id' : 'en';
+  save('navitara-settings', settings);
+  applyLanguage();
+  toast(lang() === 'en' ? 'Language switched to English.' : 'Bahasa diganti ke Indonesia.');
+}
+function applyLanguage(){
+  document.documentElement.lang = lang();
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  renderLocation();
+  renderHomeLists();
+  renderExplore();
+  renderMapCityList();
+  renderProfile();
+  if(lastRoute) renderResult(lastRoute.from, lastRoute.to, false);
+}
+
+/* ================= Inisialisasi ================= */
+document.querySelectorAll('#chip-row .chip').forEach(function(ch){
+  ch.addEventListener('click', function(){ setCategory(ch.dataset.cat); });
+});
+setupSuggest('origin');
+setupSuggest('destination');
+
+if(userLocation && cityByName(userLocation.city)){
+  $('origin').value = userLocation.city;
+} else if(settings.manualCity && cityByName(settings.manualCity)){
+  $('origin').value = settings.manualCity;
+}
+$('bell-dot').style.display = (settings.notif && !settings.notifSeen) ? '' : 'none';
+applyLanguage();
 </script>
-</body></html>
+</body>
+</html>
