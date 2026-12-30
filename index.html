@@ -276,9 +276,36 @@
     padding:0 14px;font-size:16px;outline:0;margin-bottom:12px}
   .sheet input.name-input:focus{border-color:var(--accent)}
   .sheet .primary-btn{margin-top:2px}
+
+  #navitara-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#173f32 0%,#0d241d 58%,#081711 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+  #navitara-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+  .splash-inner{display:flex;flex-direction:column;align-items:center;gap:15px;animation:splash-rise .8s cubic-bezier(.2,.8,.2,1) both}
+  .splash-logo{width:82px;height:82px;filter:drop-shadow(0 12px 26px rgba(0,0,0,.24));animation:splash-mark 1.5s ease-in-out infinite}
+  .splash-wordmark{font-size:27px;font-weight:800;letter-spacing:5px;margin-left:5px}
+  .splash-tagline{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.68)}
+  .splash-loader{width:92px;height:2px;margin-top:12px;background:rgba(255,255,255,.18);overflow:hidden;border-radius:9px}
+  .splash-loader:after{content:"";display:block;width:42%;height:100%;background:#f0a35e;border-radius:9px;animation:splash-load 1.35s ease-in-out infinite}
+  @keyframes splash-rise{from{opacity:0;transform:translateY(13px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes splash-mark{0%,100%{transform:translateY(0) rotate(0) scale(1)}50%{transform:translateY(-5px) rotate(-3deg) scale(1.035)}}
+  @keyframes splash-load{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
+  @media(prefers-reduced-motion:reduce){#navitara-splash,.splash-inner,.splash-logo,.splash-loader:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="navitara-splash" role="status" aria-label="NAVITARA sedang dimuat">
+  <div class="splash-inner">
+    <svg class="splash-logo" viewBox="0 0 64 64" role="img" aria-label="NAVITARA">
+      <rect width="64" height="64" rx="17" fill="#0e6b4a"/>
+      <path d="M18 47V17M46 47V17" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M18 17l28 30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray=".1 9"/>
+      <circle cx="18" cy="47" r="5" fill="#fff"/>
+      <rect x="41" y="12" width="10" height="10" rx="2.5" fill="#f0a35e"/>
+    </svg>
+    <div class="splash-wordmark">NAVITARA</div>
+    <div class="splash-tagline">Move with meaning</div>
+    <div class="splash-loader" aria-hidden="true"></div>
+  </div>
+</div>
 <div class="app">
 
   <header class="appbar">
@@ -308,8 +335,8 @@
   <main>
     <!-- Beranda -->
     <section class="page active" id="home">
-      <h1 data-i18n="homeTitle">Jalan lebih terarah.</h1>
-      <p class="page-sub" style="margin-bottom:4px" data-i18n="homeSub">Selamat datang di NAVITARA.</p>
+      <h1 id="home-greeting">Hai, <span id="home-greeting-name">Penjelajah</span>!</h1>
+      <p class="page-sub" id="home-greeting-sub" style="margin-bottom:4px">Mau berangkat ke mana hari ini?</p>
       <div class="route-rule" aria-hidden="true"><span class="dot-o"></span><span class="dash"></span><span class="sq-d"></span></div>
 
       <div class="location">
@@ -1456,6 +1483,15 @@ function retryMap(){
 }
 
 /* ================= Profil & pengaturan ================= */
+function homeGreetingName(){
+  var name=(settings.profileName||'').trim();
+  return name ? name.split(/\s+/)[0] : pick('Penjelajah','Explorer');
+}
+function renderHomeGreeting(){
+  var name=$('home-greeting-name'), sub=$('home-greeting-sub');
+  if(name) name.textContent=homeGreetingName();
+  if(sub) sub.textContent=pick('Mau berangkat ke mana hari ini?','Where are you heading today?');
+}
 function profileDisplayName(){
   return (settings.profileName || '').trim() || pick('Penjelajah NAVITARA', 'NAVITARA Explorer');
 }
@@ -1490,6 +1526,7 @@ function saveProfileName(){
   save('navitara-settings', settings);
   closeSheet();
   renderProfileHead();
+  renderHomeGreeting();
   toast(v ? pick('Halo, ' + v + '! Nama profil lokal tersimpan.', 'Hi, ' + v + '! Local profile name saved.')
           : pick('Nama profil dikosongkan.', 'Profile name cleared.'));
 }
@@ -1583,6 +1620,7 @@ function applyLanguage(){
     'Search city, province, attraction, station…');
   renderLocation();
   renderProfileHead();
+  renderHomeGreeting();
   renderHomeLists();
   renderExplore();
   renderMapCityList();
@@ -1590,6 +1628,13 @@ function applyLanguage(){
   if(lastRoute) renderResult(lastRoute.from, lastRoute.to, false);
 }
 
+(function(){
+  var splash=$('navitara-splash');
+  var delay=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : 2200;
+  window.setTimeout(function(){
+    if(splash){splash.classList.add('is-leaving');window.setTimeout(function(){if(splash)splash.remove();},600);}
+  },delay);
+})();
 /* ================= Inisialisasi ================= */
 document.querySelectorAll('#chip-row .chip').forEach(function(ch){
   ch.addEventListener('click', function(){ setCategory(ch.dataset.cat); });
