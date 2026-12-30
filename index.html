@@ -1066,13 +1066,19 @@ function renderResult(from, to, record){
   lastRoute = {from: from, to: to};
   if(selectedMode === 'transit'){
     routeRequestSeq++;
-    lastRouteData = null;
+    lastRouteData = {source:'transit-external',geometry:null};
     var transitBox = $('trip-result');
+    var transitUrl = 'https://www.google.com/maps/dir/?api=1'
+      + '&origin=' + encodeURIComponent(from.lat + ',' + from.lng)
+      + '&destination=' + encodeURIComponent(to.lat + ',' + to.lng)
+      + '&travelmode=transit';
     transitBox.className = 'result show';
     transitBox.innerHTML = '<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
-      + '<span class="r-source">' + pick('Transportasi umum','Public transport') + '</span>'
-      + '<p class="r-note">' + pick('Perencana transportasi umum berbasis jadwal resmi sedang disiapkan. NAVITARA belum akan menampilkan waktu, tarif, halte, atau perpindahan yang belum berhasil diverifikasi dari feed operator. Pencarian alamat global sudah aktif; integrasi TransJakarta, MRT, LRT, dan KRL masih tahap berikutnya.', 'Official timetable-based public transport planning is being prepared. NAVITARA will not show unverified travel times, fares, stops, or transfers. Global address search is active; TransJakarta, MRT, LRT, and KRL integrations are the next stage.') + '</p>'
-      + '<p class="r-note"><a href="https://transitous.org/sources/" target="_blank" rel="noopener"> ' + pick('Kebijakan sumber data transit','Transit data source policy') + '</a></p>';
+      + '<span class="r-source">' + pick('Pencarian transportasi umum','Public transport search') + '</span>'
+      + '<p class="r-note">' + pick('NAVITARA belum memiliki mesin transit internal yang tervalidasi. Untuk menghindari jadwal, tarif, atau perpindahan yang keliru, buka pencarian transportasi umum eksternal. Hasil dan cakupan mengikuti data penyedia.', 'NAVITARA does not yet have a validated in-app transit engine. To avoid incorrect schedules, fares, or transfers, open an external public-transport search. Results and coverage depend on provider data.') + '</p>'
+      + '<div class="r-actions"><button onclick="window.open(&quot;' + transitUrl + '&quot;,&quot;_blank&quot;)">'
+      + pick('Cari transit di Google Maps','Find transit in Google Maps') + '</button></div>'
+      + '<p class="r-note">' + pick('Peta: © OpenStreetMap. Pencarian transit dibuka di layanan eksternal.', 'Map: © OpenStreetMap. Transit search opens in an external service.') + '</p>';
     updateMapRoute();
     return;
   }
@@ -1084,20 +1090,19 @@ function renderResult(from, to, record){
   function draw(data){
     var roadKm = data.roadKm;
     var driveH = data.driveH;
-    var transitH = roadKm / 50 + 0.5;
     var fav = isFavorite(from.name, to.name);
     var sourceBadge, note;
     if(data.source === 'osrm'){
       sourceBadge = pick('Rute jalan sebenarnya · OSRM/OpenStreetMap', 'Real road route · OSRM/OpenStreetMap');
-      note = pick('Jarak dan durasi berkendara dihitung dari jalan sebenarnya (OSRM, data © OpenStreetMap), belum termasuk kemacetan saat ini dan bisa mencakup penyeberangan feri. Estimasi transportasi umum dihitung dari jarak jalan; jadwal resmi kereta/bus/pesawat belum terintegrasi.',
-        'Driving distance and duration follow real roads (OSRM, © OpenStreetMap data), exclude current traffic, and may include ferry crossings. The public-transport figure is estimated from road distance; official train/bus/flight schedules are not integrated yet.');
+      note = pick('Jarak dan durasi berkendara dihitung dari jalan sebenarnya (OSRM, data © OpenStreetMap), belum termasuk kemacetan saat ini dan bisa mencakup penyeberangan feri. Jadwal dan rute transportasi umum belum dihitung di dalam NAVITARA.',
+        'Driving distance and duration follow real roads (OSRM, © OpenStreetMap data), exclude current traffic, and may include ferry crossings. Public-transport routes and timetables are not calculated inside NAVITARA yet.');
     } else if(data.source === 'loading'){
       sourceBadge = pick('Menghitung rute jalan…', 'Calculating road route…');
       note = pick('Sementara ini estimasi kasar dari jarak garis lurus. Rute jalan sebenarnya sedang dihitung via OSRM.',
         'Showing a rough straight-line estimate for now. The real road route is being calculated via OSRM.');
     } else {
       sourceBadge = pick('Estimasi garis lurus · layanan rute tidak terjangkau', 'Straight-line estimate · routing service unreachable');
-      note = pick('Layanan rute jalan (OSRM) tidak bisa dijangkau saat ini, jadi ini estimasi kasar dari jarak garis lurus — bukan rute jalan sebenarnya. Estimasi transportasi umum juga kasar; jadwal resmi belum terintegrasi.',
+      note = pick('Layanan rute jalan (OSRM) tidak bisa dijangkau saat ini, jadi ini estimasi kasar dari jarak garis lurus — bukan rute jalan sebenarnya. Transportasi umum tidak dihitung dari jarak ini.',
         'The road-routing service (OSRM) could not be reached, so this is a rough straight-line estimate — not a real road route. The public-transport figure is also rough; official schedules are not integrated yet.');
     }
     box.innerHTML = '<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
@@ -1111,8 +1116,8 @@ function renderResult(from, to, record){
         + '</small><b>' + (data.source === 'osrm' ? '' : '±') + fmtKm(roadKm) + '</b></div>'
       + '<div class="r-cell"><small>' + pick('Berkendara','Driving') + '</small><b>'
         + (data.source === 'osrm' ? '' : '±') + fmtDur(driveH) + '</b></div>'
-      + '<div class="r-cell"><small>' + pick('Transportasi umum (estimasi)','Public transport (est.)') + '</small><b>±' + fmtDur(transitH) + '</b></div>'
       + '<div class="r-cell"><small>' + pick('Jarak garis lurus','Straight-line distance') + '</small><b>' + fmtKm(straight) + '</b></div>'
+      + '<div class="r-cell"><small>' + pick('Moda','Mode') + '</small><b>' + pick('Mobil / motor','Car / motorcycle') + '</b></div>'
       + '</div>'
       + '<p class="r-note">' + note + '</p>'
       + '<div class="r-actions">'
