@@ -336,7 +336,7 @@
           <div class="field-wrap">
             <label class="route-field">
               <i class="marker"></i>
-              <input id="origin" placeholder="Pilih kota asal" data-i18n-ph="originPh" aria-label="Lokasi awal" autocomplete="off">
+              <input id="origin" placeholder="Cari alamat atau lokasi awal" data-i18n-ph="originPh" aria-label="Lokasi awal" autocomplete="off">
             </label>
             <div class="suggest" id="origin-suggest" role="listbox" aria-label="Saran kota asal"></div>
           </div>
@@ -346,7 +346,7 @@
           <div class="field-wrap">
             <label class="route-field">
               <i class="marker end"></i>
-              <input id="destination" placeholder="Cari kota tujuan" data-i18n-ph="destPh" aria-label="Tujuan" autocomplete="off">
+              <input id="destination" placeholder="Cari alamat atau tujuan" data-i18n-ph="destPh" aria-label="Tujuan" autocomplete="off">
             </label>
             <div class="suggest" id="destination-suggest" role="listbox" aria-label="Saran kota tujuan"></div>
           </div>
@@ -691,6 +691,9 @@ var lastRoute = null; /* {from, to} objek kota/titik */
 var lastRouteData = null; /* {source:'osrm'|'fallback'|'loading', roadKm, driveH, geometry} */
 var routeRequestSeq = 0;
 var osrmCache = {};
+var selectedLocations = {origin:null, destination:null};
+var geocodeTimers = {};
+var geocodeControllers = {};
 var exploreQuery = '';
 var mapInstance = null, routeLine = null, mapMarkers = {};
 
@@ -977,49 +980,63 @@ function useRoute(fromName, toName){
   planTrip();
 }
 function originIsValid(){
-  var v = $('origin').value.trim();
-  return !!v && (v === originLabel() || !!findCity(v));
+  return !!$('origin').value.trim();
 }
 function setDestination(name){
   $('destination').value = name;
+  selectedLocations.destination = null;
   showPage('home');
   if(originIsValid()) planTrip();
-  else toast(pick('Tujuan: ' + name + '. Sekarang atur kota asalmu ya.',
-               'Destination: ' + name + '. Now set your origin city.'));
+  else toast(pick('Tujuan sudah dipilih. Isi lokasi awalmu dulu.', 'Destination selected. Enter your starting point first.'));
 }
-
+function photonSearch(query){
+  var url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(query)
+    + '&limit=6&lang=' + (lang()==='en'?'en':'id');
+  return fetchJsonTimeout(url, 10000).then(function(data){
+    return (data && data.features || []).map(function(f){
+      var p=f.properties||{}, c=f.geometry&&f.geometry.coordinates||[];
+      if(c.length<2) return null;
+      var name=p.name||p.street||p.locality||p.city||query;
+      var detail=[p.housenumber&&p.street ? p.housenumber+' '+p.street : (p.street&&p.street!==name?p.street:''),p.district,p.city,p.state,p.country]
+        .filter(function(v,i,a){return v && a.indexOf(v)===i;}).join(', ');
+      return {name:name, label:[name,detail].filter(Boolean).join(', '), lat:Number(c[1]), lng:Number(c[0]), cityName:p.city||p.county||p.state||p.country||name, country:p.country||''};
+    }).filter(function(x){return x && isFinite(x.lat) && isFinite(x.lng);});
+  });
+}
+function geocodeOne(which){
+  var textValue=$ (which).value.trim();
+  if(selectedLocations[which] && selectedLocations[which].label===textValue) return Promise.resolve(selectedLocations[which]);
+  var local=findCity(textValue);
+  if(local) return Promise.resolve({name:local.name,label:local.name,lat:local.lat,lng:local.lng,cityName:local.name});
+  if(!textValue) return Promise.reject(new Error('Lokasi kosong'));
+  return photonSearch(textValue).then(function(items){
+    if(!items.length) throw new Error('Lokasi tidak ditemukan: '+textValue);
+    selectedLocations[which]=items[0];
+    $(which).value=items[0].label;
+    return items[0];
+  });
+}
 function planTrip(){
-  var oText = $('origin').value.trim(), dText = $('destination').value.trim();
-  var box = $('trip-result');
-  if(!dText){
-    toast(pick('Masukkan tujuan perjalanan dulu.', 'Enter a destination first.'));
-    $('destination').focus();
-    return;
-  }
-  if(!oText){
-    openCityPicker('manual', pick('Atur kota asal dulu ya — izinkan lokasi di Beranda, atau pilih manual di bawah ini.',
-      'Set your origin city first — allow location on Home, or pick manually below.'));
-    return;
-  }
-  var from = (oText === originLabel() && originPoint()) ? originPoint() : findCity(oText);
-  var to = findCity(dText);
-  if(!from || !to){
-    box.className = 'result show';
-    box.innerHTML = '<div class="r-route">' + pick('Kota belum dikenali', 'City not recognized') + '</div>'
-      + '<p class="r-note">' + pick('NAVITARA mendukung ' + CITIES.length + ' kota di seluruh Indonesia (mis. '
-          + CITIES.slice(0,6).map(function(c){ return c.name; }).join(', ') + ', dan lainnya). Ketik nama kota, lalu pilih dari saran yang muncul.',
-          'NAVITARA supports ' + CITIES.length + ' cities across Indonesia (e.g. '
-          + CITIES.slice(0,6).map(function(c){ return c.name; }).join(', ') + ', and more). Type a city name, then pick from the suggestions.') + '</p>';
-    lastRoute = null;
-    return;
-  }
-  if(!from.isGpsPoint && from.name === to.name){
-    toast(pick('Kota asal dan tujuan sama. Pilih tujuan lain ya.', 'Origin and destination are the same. Pick another destination.'));
-    return;
-  }
-  $('origin').value = from.isGpsPoint ? originLabel() : from.name;
-  $('destination').value = to.name;
-  renderResult(from, to, true);
+  var oText=$('origin').value.trim(), dText=$('destination').value.trim(), box=$('trip-result');
+  if(!dText){toast(pick('Masukkan tujuan perjalanan dulu.','Enter a destination first.'));$('destination').focus();return;}
+  if(!oText){toast(pick('Masukkan lokasi awal atau gunakan lokasi perangkat.','Enter a starting point or use device location.'));$('origin').focus();return;}
+  box.className='result show';
+  box.innerHTML='<div class="r-loading"><span class="spinner" aria-hidden="true"></span><span>'+pick('Mencari lokasi di seluruh dunia…','Searching locations worldwide…')+'</span></div>';
+  Promise.all([
+    (oText===originLabel() && originPoint()) ? Promise.resolve({name:oText,label:oText,lat:originPoint().lat,lng:originPoint().lng,cityName:oText}) : geocodeOne('origin'),
+    geocodeOne('destination')
+  ]).then(function(points){
+    var from=points[0], to=points[1];
+    if(from.lat===to.lat && from.lng===to.lng){toast(pick('Lokasi awal dan tujuan sama.','Origin and destination are the same.'));return;}
+    var a={name:from.name||from.label,cityName:from.cityName||from.name,lat:from.lat,lng:from.lng};
+    var b={name:to.name||to.label,cityName:to.cityName||to.name,lat:to.lat,lng:to.lng};
+    selectedLocations.origin=from; selectedLocations.destination=to;
+    $('origin').value=from.label||from.name; $('destination').value=to.label||to.name;
+    renderResult(a,b,true);
+  }).catch(function(err){
+    box.className='result show';
+    box.innerHTML='<div class="r-route">'+pick('Lokasi belum ditemukan','Location not found')+'</div><p class="r-note">'+esc(err.message||pick('Coba masukkan alamat yang lebih lengkap.','Try a more specific address.'))+'</p>';
+  });
 }
 
 function isFavorite(fromName, toName){
@@ -1152,37 +1169,46 @@ function toggleFavorite(){
 /* Autocomplete kota */
 function hideSuggest(which){ $(which + '-suggest').classList.remove('show'); }
 function setupSuggest(which){
-  var input = $(which), box = $(which + '-suggest');
+  var input=$(which), box=$(which+'-suggest');
   function render(){
-    var q = input.value.trim().toLowerCase();
-    var matches = CITIES.filter(function(c){
-      return !q || c.name.toLowerCase().indexOf(q) !== -1
-        || c.province.toLowerCase().indexOf(q) !== -1;
-    });
-    if(!matches.length){
-      box.innerHTML = '<div class="empty-note">' + pick('Tidak ada kota yang cocok. Coba nama lain.',
-        'No matching city. Try another name.') + '</div>';
-    } else {
-      box.innerHTML = matches.map(function(c){
-        return '<button type="button" role="option" data-city="' + c.name + '">'
-          + '<span class="s-pin">' + PIN + '</span><span><b>' + c.name + '</b><small>'
-          + c.province + ' · ' + c.tag + '</small></span></button>';
-      }).join('');
-      box.querySelectorAll('button').forEach(function(b){
-        b.addEventListener('mousedown', function(e){
-          e.preventDefault();
-          input.value = b.dataset.city;
-          hideSuggest(which);
-          if(which === 'origin' && findCity($('destination').value)) planTrip();
-          if(which === 'destination' && originIsValid()) planTrip();
-        });
-      });
-    }
+    var q=input.value.trim();
+    selectedLocations[which]=null;
+    clearTimeout(geocodeTimers[which]);
+    if(geocodeControllers[which]) geocodeControllers[which].abort();
+    if(q.length<3){box.classList.remove('show');return;}
+    box.innerHTML='<div class="empty-note">'+pick('Mencari alamat dan tempat…','Searching addresses and places…')+'</div>';
     box.classList.add('show');
+    geocodeTimers[which]=setTimeout(function(){
+      var controller=new AbortController(); geocodeControllers[which]=controller;
+      var url='https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=6&lang='+(lang()==='en'?'en':'id');
+      fetch(url,{signal:controller.signal}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+      .then(function(data){
+        if(input.value.trim()!==q)return;
+        var items=(data.features||[]).map(function(f){
+          var p=f.properties||{}, c=f.geometry&&f.geometry.coordinates||[];
+          if(c.length<2)return null;
+          var name=p.name||p.street||p.locality||p.city||q;
+          var detail=[p.housenumber&&p.street?p.housenumber+' '+p.street:(p.street&&p.street!==name?p.street:''),p.district,p.city,p.state,p.country]
+            .filter(function(v,i,a){return v&&a.indexOf(v)===i;}).join(', ');
+          return {name:name,label:[name,detail].filter(Boolean).join(', '),lat:Number(c[1]),lng:Number(c[0]),cityName:p.city||p.county||p.state||p.country||name,country:p.country||''};
+        }).filter(function(x){return x&&isFinite(x.lat)&&isFinite(x.lng);});
+        if(!items.length){box.innerHTML='<div class="empty-note">'+pick('Tidak ada hasil. Coba alamat atau nama tempat yang lebih lengkap.','No results. Try a more specific address or place name.')+'</div>';return;}
+        box.innerHTML=items.map(function(item,index){
+          return '<button type="button" role="option" data-index="'+index+'"><span class="s-pin">'+PIN+'</span><span><b>'+esc(item.name)+'</b><small>'+esc(item.label)+'</small></span></button>';
+        }).join('');
+        box.querySelectorAll('button').forEach(function(btn){
+          btn.addEventListener('mousedown',function(e){
+            e.preventDefault(); var item=items[Number(btn.dataset.index)];
+            selectedLocations[which]=item; input.value=item.label; hideSuggest(which);
+            if(which==='destination'&&originIsValid()) planTrip();
+          });
+        });
+      }).catch(function(err){if(err.name!=='AbortError'&&input.value.trim()===q)box.innerHTML='<div class="empty-note">'+pick('Pencarian sementara tidak tersedia. Tekan Temukan perjalanan untuk mencoba lagi.','Search is temporarily unavailable. Press Find trip to try again.')+'</div>';});
+    },450);
   }
-  input.addEventListener('focus', render);
-  input.addEventListener('input', render);
-  input.addEventListener('blur', function(){ setTimeout(function(){ hideSuggest(which); }, 150); });
+  input.addEventListener('focus',render);
+  input.addEventListener('input',render);
+  input.addEventListener('blur',function(){setTimeout(function(){hideSuggest(which);},180);});
 }
 
 /* ================= Beranda: rute populer & inspirasi ================= */
