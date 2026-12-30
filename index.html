@@ -669,7 +669,7 @@ async function syncNavitaraRoutes(user){
         user_id:user.id,route_key:navitaraRouteKey(f),
         origin_label:f.from,origin_lat:Number(f.originLat),origin_lng:Number(f.originLng),
         destination_label:f.to,destination_lat:Number(f.destinationLat),destination_lng:Number(f.destinationLng),
-        travel_mode:f.travelMode||'driving'
+        travel_mode:f.travelMode==='transit'?'transit':(f.travelMode==='walking'?'walking':(f.travelMode==='cycling'?'cycling':'driving'))
       };
     });
     if(upload.length){
@@ -1373,7 +1373,7 @@ function toggleFavorite(){
       km:fmtKm(lastRouteData&&lastRouteData.source==='osrm'?lastRouteData.roadKm:haversineKm(lastRoute.from,lastRoute.to)),
       originLat:lastRoute.from.lat,originLng:lastRoute.from.lng,
       destinationLat:lastRoute.to.lat,destinationLng:lastRoute.to.lng,
-      travelMode:selectedMode||'driving'};
+      travelMode:selectedMode==='transit'?'transit':(selectedMode==='walking'?'walking':(selectedMode==='cycling'?'cycling':'driving'))};
     favs.unshift(added);
     toast(pick('Rute tersimpan di Profil.', 'Route saved in Profile.'));
   }
