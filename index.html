@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="NAVITARA — teman perjalanan untuk menjelajahi Indonesia.">
+<meta name="description" content="NAVITARA — global maps, address search, and mobility planning.">
 <title>NAVITARA — Temukan perjalananmu</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230e6b4a'/%3E%3Cpath d='M18 47V17M46 47V17' fill='none' stroke='%23ffffff' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M18 17l28 30' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-dasharray='0.1 9'/%3E%3Ccircle cx='18' cy='47' r='5' fill='%23ffffff'/%3E%3Crect x='41' y='12' width='10' height='10' rx='2.5' fill='%23f0a35e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -1361,6 +1361,15 @@ function renderMapCityList(){
     return cityRow(c, c.province + ' · ' + c.tag);
   }).join('');
 }
+function photonReverse(lat,lng){
+  var url='https://photon.komoot.io/reverse?lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng)+'&lang='+(lang()==='en'?'en':'id');
+  return fetchJsonTimeout(url,9000).then(function(data){
+    var f=data&&data.features&&data.features[0], p=f&&f.properties||{}, c=f&&f.geometry&&f.geometry.coordinates||[];
+    var name=p.name||p.street||p.locality||p.city||pick('Titik yang dipilih','Selected point');
+    var detail=[p.street&&p.street!==name?p.street:'',p.district,p.city,p.state,p.country].filter(Boolean).join(', ');
+    return {name:name,label:[name,detail].filter(Boolean).join(', '),lat:c.length?Number(c[1]):lat,lng:c.length?Number(c[0]):lng,cityName:p.city||p.county||p.state||p.country||name};
+  });
+}
 function initMap(){
   if(!window.L){
     $('map-fallback').classList.add('show');
@@ -1371,6 +1380,16 @@ function initMap(){
   $('map-note').style.display = '';
   if(!mapInstance){
     mapInstance = L.map('map', {zoomControl:false}).setView([-2.5, 118], 4);
+    mapInstance.on('click', function(e){
+      photonReverse(e.latlng.lat,e.latlng.lng).then(function(point){
+        var which=$('origin').value.trim() ? 'destination' : 'origin';
+        selectedLocations[which]=point;
+        $(which).value=point.label;
+        toast(pick((which==='origin'?'Lokasi awal':'Tujuan')+' dipilih dari peta.','Map point set as '+(which==='origin'?'origin':'destination')+'.'));
+        showPage('home');
+        if(originIsValid() && $('destination').value.trim()) planTrip();
+      }).catch(function(){toast(pick('Nama lokasi pada titik ini belum bisa ditemukan.','Could not resolve a place name at this map point.'));});
+    });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom:18, attribution:'© OpenStreetMap'
     }).addTo(mapInstance);
