@@ -1205,102 +1205,24 @@ function osrmRoute(from, to){
     return out;
   });
 }
-function decodeTransitPolyline(encoded, precision){
-  if(!encoded) return [];
-  var factor=Math.pow(10,precision||6), index=0, lat=0, lng=0, points=[];
-  try{
-    while(index<encoded.length){
-      var result=0,shift=0,b;
-      do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20&&index<encoded.length);
-      lat+=(result&1)?~(result>>1):(result>>1);
-      result=0;shift=0;
-      do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5;}while(b>=0x20&&index<encoded.length);
-      lng+=(result&1)?~(result>>1):(result>>1);
-      points.push([lat/factor,lng/factor]);
-    }
-  }catch(e){return [];}
-  return points;
-}
 function renderResult(from, to, record){
   lastRoute = {from: from, to: to};
   if(selectedMode === 'transit'){
-    var seqTransit = ++routeRequestSeq;
-    lastRouteData = {source:'transit-loading',geometry:null};
+    routeRequestSeq++;
+    lastRouteData = {source:'transit-external',geometry:null};
     var transitBox = $('trip-result');
+    var transitUrl = 'https://www.google.com/maps/dir/?api=1'
+      + '&origin=' + encodeURIComponent(from.lat + ',' + from.lng)
+      + '&destination=' + encodeURIComponent(to.lat + ',' + to.lng)
+      + '&travelmode=transit';
     transitBox.className = 'result show';
     transitBox.innerHTML = '<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
-      + '<span class="r-source">NAVITARA Transit · Transitous / MOTIS</span>'
-      + '<p class="r-note">' + pick('Sedang mencari jadwal dan kombinasi perjalanan yang tersedia…','Searching available timetables and journey combinations…') + '</p>';
-    var transitParams = new URLSearchParams({
-      fromPlace: from.lat + ',' + from.lng,
-      toPlace: to.lat + ',' + to.lng,
-      numItineraries: '3',
-      maxItineraries: '3',
-      maxTransfers: '4',
-      detailedLegs: 'true',
-      detailedTransfers: 'true',
-      realtimeMode: 'REALTIME',
-      timeout: '18'
-    });
-    fetchJsonTimeout('https://api.transitous.org/api/v6/plan?' + transitParams.toString(), 20000)
-      .then(function(data){
-        if(seqTransit !== routeRequestSeq) return;
-        var options = data && Array.isArray(data.itineraries) ? data.itineraries : [];
-        if(!options.length){
-          lastRouteData = {source:'transit-empty',geometry:null};
-          transitBox.innerHTML = '<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
-            + '<span class="r-source">' + pick('Tidak ada perjalanan transit yang ditemukan','No public-transport journey found') + '</span>'
-            + '<p class="r-note">' + pick('Data jadwal untuk titik ini mungkin belum tersedia, atau tidak ada layanan pada waktu pencarian. Coba titik yang lebih dekat ke halte/stasiun atau gunakan pencarian eksternal.','Timetable data may not be available for these points, or no service is running at the requested time. Try points closer to stops/stations or use an external search.') + '</p>'
-            + '<div class="r-actions"><button onclick="window.open(\'' + 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(from.lat+','+from.lng) + '&destination=' + encodeURIComponent(to.lat+','+to.lng) + '&travelmode=transit' + '\',\'_blank\')">'
-            + pick('Coba Google Maps','Try Google Maps') + '</button></div>';
-          updateMapRoute();
-          return;
-        }
-        var allPoints=[];
-        var html='<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
-          + '<span class="r-source">' + pick('Rute transportasi umum · data Transitous','Public transport route · Transitous data') + '</span>';
-        options.slice(0,3).forEach(function(itinerary,index){
-          var legs=Array.isArray(itinerary.legs)?itinerary.legs:[];
-          var mins=Math.round((itinerary.duration||0)/60);
-          var startTime=itinerary.startTime?new Date(itinerary.startTime):null;
-          var endTime=itinerary.endTime?new Date(itinerary.endTime):null;
-          var timeLabel=(startTime&&!isNaN(startTime.getTime())?startTime.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—')
-            +' – '+(endTime&&!isNaN(endTime.getTime())?endTime.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—');
-          html+='<div class="transit-option"><div class="transit-option-head"><div><b>'+pick('Pilihan ','Option ')+(index+1)+'</b>'
-            +'<div class="transit-meta">'+timeLabel+' · '+mins+' '+pick('menit','min')+' · '+(itinerary.transfers||0)+' '+pick('transit','transfers')+'</div></div>'
-            +'<b>'+mins+'m</b></div>';
-          legs.forEach(function(leg){
-            var mode=String(leg.mode||'').replace(/_/g,' ');
-            var fromName=leg.from&&leg.from.name?leg.from.name:pick('Titik naik/turun','Board/alight point');
-            var toName=leg.to&&leg.to.name?leg.to.name:pick('Titik berikutnya','Next point');
-            var routeName=leg.displayName||leg.routeShortName||leg.routeLongName||leg.agencyName||mode;
-            var st=leg.startTime?new Date(leg.startTime):null, et=leg.endTime?new Date(leg.endTime):null;
-            var clock=(st&&!isNaN(st.getTime())?st.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')
-              +(et&&!isNaN(et.getTime())?' – '+et.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'');
-            html+='<div class="transit-leg"><i class="transit-leg-dot"></i><div class="transit-leg-copy"><b>'+esc(routeName)+' · '+esc(mode)+'</b>'
-              +'<small>'+esc(fromName)+' → '+esc(toName)+(clock?' · '+clock:'')+'</small>'
-              +(leg.realTime?'<span class="transit-live">'+pick('Info realtime tersedia','Realtime info available')+'</span>':'')+'</div></div>';
-            var pts=leg.legGeometry&&leg.legGeometry.points?decodeTransitPolyline(leg.legGeometry.points,6):[];
-            if(pts.length) allPoints=allPoints.concat(pts);
-          });
-          html+='</div>';
-        });
-        html+='<p class="r-note">'+pick('Jadwal dan cakupan bergantung pada feed operator yang tersedia. Info realtime hanya muncul jika operator menyediakannya. Tarif tidak ditampilkan jika feed tidak memuat data tarif.','Timetables and coverage depend on available operator feeds. Realtime appears only when supplied by the operator. Fares are omitted when the feed has no fare data.')+'</p>'
-          +'<p class="r-note">Data transit: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous sources</a>. '+pick('Layanan komunitas, best-effort.','Community service, best-effort.')+'</p>';
-        transitBox.innerHTML=html;
-        lastRouteData={source:'motis',geometry:allPoints};
-        updateMapRoute();
-      })
-      .catch(function(error){
-        if(seqTransit !== routeRequestSeq) return;
-        lastRouteData={source:'transit-error',geometry:null};
-        transitBox.innerHTML='<div class="r-route">'+esc(from.name)+' → '+esc(to.name)+'</div>'
-          +'<span class="r-source">'+pick('Layanan transit belum dapat dijangkau','Transit service is currently unreachable')+'</span>'
-          +'<p class="r-note">'+esc(error&&error.message?error.message:pick('Terjadi gangguan saat mencari perjalanan.','An error occurred while searching for journeys.'))+'</p>'
-          +'<div class="r-actions"><button onclick="renderResult(lastRoute.from,lastRoute.to,false)">'+pick('Coba lagi','Try again')+'</button>'
-          +'<button onclick="window.open(\''+'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from.lat+','+from.lng)+'&destination='+encodeURIComponent(to.lat+','+to.lng)+'&travelmode=transit'+'\',\'_blank\')">'+pick('Google Maps','Google Maps')+'</button></div>';
-        updateMapRoute();
-      });
+      + '<span class="r-source">' + pick('Pencarian transportasi umum','Public transport search') + '</span>'
+      + '<p class="r-note">' + pick('NAVITARA belum memiliki mesin transit internal yang tervalidasi. Untuk menghindari jadwal, tarif, atau perpindahan yang keliru, buka pencarian transportasi umum eksternal. Hasil dan cakupan mengikuti data penyedia.', 'NAVITARA does not yet have a validated in-app transit engine. To avoid incorrect schedules, fares, or transfers, open an external public-transport search. Results and coverage depend on provider data.') + '</p>'
+      + '<div class="r-actions"><button onclick="window.open(&quot;' + transitUrl + '&quot;,&quot;_blank&quot;)">'
+      + pick('Cari transit di Google Maps','Find transit in Google Maps') + '</button></div>'
+      + '<p class="r-note">' + pick('Peta: © OpenStreetMap. Pencarian transit dibuka di layanan eksternal.', 'Map: © OpenStreetMap. Transit search opens in an external service.') + '</p>';
+    updateMapRoute();
     return;
   }
   var seq = ++routeRequestSeq;
@@ -1642,12 +1564,13 @@ function updateMapRoute(){
   if(!lastRoute) return;
   var a = lastRoute.from, b = lastRoute.to;
   var data = lastRouteData;
-  if(data && (data.source === 'osrm' || data.source === 'motis') && data.geometry && data.geometry.length > 1){
+  if(data && data.source === 'osrm' && data.geometry && data.geometry.length > 1){
     routeLine = L.polyline(data.geometry, {
       color:'#0e6b4a', weight:4, lineCap:'round', lineJoin:'round'
     }).addTo(mapInstance);
     $('map-note').innerHTML = '<b>' + esc(a.name) + ' → ' + esc(b.name) + '</b><span>'
-      + (data.source === 'motis' ? pick('geometri perjalanan transit · Transitous','transit journey geometry · Transitous') : fmtKm(data.roadKm) + ' · ' + fmtDur(data.driveH) + ' · ' + pick('rute jalan sebenarnya (OSRM)','real road route (OSRM)')) + '</span>';
+      + fmtKm(data.roadKm) + ' · ' + fmtDur(data.driveH) + ' · '
+      + pick('rute jalan sebenarnya (OSRM)','real road route (OSRM)') + '</span>';
   } else {
     routeLine = L.polyline([[a.lat,a.lng],[b.lat,b.lng]], {
       color:'#0e6b4a', weight:3, dashArray:'2 7', lineCap:'round'
@@ -1846,6 +1769,7 @@ if(userLocation && cityByName(userLocation.city)){
 }
 $('bell-dot').style.display = (settings.notif && !settings.notifSeen) ? '' : 'none';
 applyLanguage();
+initializeNavitaraAuth();
 </script>
 </body>
 </html>
