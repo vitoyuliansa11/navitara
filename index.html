@@ -257,6 +257,25 @@
     background:#1f2a24;color:#fff;border-radius:10px;padding:12px 16px;
     font-size:14px;max-width:min(400px,90vw);text-align:center;transition:.22s ease}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .avatar-initials{width:56px;height:56px;border-radius:16px;flex:none;background:var(--accent);
+    color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;letter-spacing:.5px}
+  .profile-head .texts{flex:1;min-width:0}
+  .profile-edit{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;color:var(--accent);font-weight:700;font-size:13px;flex:none}
+  .local-note{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:16px;background:var(--surface)}
+  .local-note b{font-size:14px;display:block;margin-bottom:4px}
+  .local-note p{color:var(--muted);font-size:13px;margin:0}
+  .explore-search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);
+    border-radius:12px;padding:0 14px;min-height:48px;margin-bottom:14px;background:#fff;color:var(--muted)}
+  .explore-search input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:15px;color:var(--ink)}
+  .r-source{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.4px;
+    text-transform:uppercase;color:var(--accent)}
+  .r-loading{display:flex;align-items:center;gap:8px;color:#3d5a4b;font-size:12px;margin-top:10px}
+  .r-loading .spinner{border-color:rgba(14,107,74,.25);border-top-color:var(--accent)}
+  .sheet input.name-input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;
+    padding:0 14px;font-size:16px;outline:0;margin-bottom:12px}
+  .sheet input.name-input:focus{border-color:var(--accent)}
+  .sheet .primary-btn{margin-top:2px}
 </style>
 </head>
 <body>
@@ -415,6 +434,10 @@
     <section class="page" id="explore">
       <h1 data-i18n="exploreTitle">Ada banyak yang bisa dijelajahi.</h1>
       <p class="page-sub" data-i18n="exploreSub">Mulai dari kota besar hingga destinasi pilihan.</p>
+      <label class="explore-search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16 16"/></svg>
+        <input id="explore-search" placeholder="Cari kota, provinsi, wisata, stasiun…" aria-label="Cari di Jelajahi" autocomplete="off">
+      </label>
       <div class="chip-row" id="chip-row" role="group" aria-label="Kategori jelajahi">
         <button class="chip active" data-cat="semua" data-i18n="catAll">Semua</button>
         <button class="chip" data-cat="kota" data-i18n="catCity">Kota</button>
@@ -437,13 +460,13 @@
       <h1 data-i18n="profile">Profil</h1>
       <p class="page-sub" data-i18n="profileSub">Akun dan preferensi perjalananmu.</p>
       <div class="profile-head">
-        <svg class="profile-avatar" viewBox="0 0 64 64" role="img" aria-label="Logo NAVITARA">
-          <rect width="64" height="64" rx="15" fill="#0e6b4a"/>
-          <path d="M18 47V17M46 47V17" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/><path d="M18 17l28 30" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 9"/>
-          <circle cx="18" cy="47" r="5" fill="#ffffff"/>
-          <rect x="41" y="12" width="10" height="10" rx="2.5" fill="#f0a35e"/>
-        </svg>
-        <span><b data-i18n="explorer">Penjelajah NAVITARA</b><small data-i18n="explorerSub">Atur pengalaman perjalananmu</small></span>
+        <span class="avatar-initials" id="profile-avatar" aria-hidden="true">PN</span>
+        <span class="texts"><b id="profile-name">Penjelajah NAVITARA</b><small id="profile-sub">Profil lokal di perangkat ini</small></span>
+        <button class="profile-edit" id="profile-edit-btn" onclick="openEditProfile()">Ubah nama</button>
+      </div>
+      <div class="local-note">
+        <b id="local-profile-title">Profil lokal, bukan akun cloud</b>
+        <p id="local-profile-note">Nama, rute favorit, riwayat, dan pengaturanmu tersimpan hanya di perangkat ini dan terikat pada profil lokal ini. Akun cloud (login yang bisa dipakai di perangkat lain) belum ada karena NAVITARA belum punya server — kami tidak membuat login palsu.</p>
       </div>
       <div class="stats">
         <div class="stat"><small data-i18n="statSearches">Pencarian rute</small><b id="stat-searches">0</b></div>
@@ -548,7 +571,55 @@ var CITIES = [
   {name:'Palembang', province:'Sumatera Selatan', tag:'Kota pempek', lat:-2.9761, lng:104.7754,
    wisata:'Jembatan Ampera & Sungai Musi', hubs:{stasiun:'Stasiun Kertapati', terminal:'Terminal Alang-Alang Lebar', bandara:'Bandara Sultan Mahmud Badaruddin II'}},
   {name:'Makassar', province:'Sulawesi Selatan', tag:'Kota daeng', lat:-5.1477, lng:119.4327,
-   wisata:'Pantai Losari & Fort Rotterdam', hubs:{stasiun:null, terminal:'Terminal Daya', bandara:'Bandara Sultan Hasanuddin'}}
+   wisata:'Pantai Losari & Fort Rotterdam', hubs:{stasiun:null, terminal:'Terminal Daya', bandara:'Bandara Sultan Hasanuddin'}},
+  {name:'Bogor', province:'Jawa Barat', tag:'Kota hujan', lat:-6.5971, lng:106.8060,
+   wisata:'Kebun Raya Bogor', hubs:{stasiun:'Stasiun Bogor', terminal:'Terminal Baranangsiang', bandara:'Bandara Halim Perdanakusuma (Jakarta)'}},
+  {name:'Tangerang', province:'Banten', tag:'Kota seribu industri', lat:-6.1783, lng:106.6319,
+   wisata:'Kawasan Pasar Lama & Sungai Cisadane', hubs:{stasiun:'Stasiun Tangerang', terminal:'Terminal Poris Plawad', bandara:'Bandara Soekarno–Hatta'}},
+  {name:'Cirebon', province:'Jawa Barat', tag:'Kota udang', lat:-6.7320, lng:108.5523,
+   wisata:'Keraton Kasepuhan & Batik Trusmi', hubs:{stasiun:'Stasiun Cirebon', terminal:'Terminal Harjamukti', bandara:'Bandara Kertajati (Majalengka)'}},
+  {name:'Surakarta', province:'Jawa Tengah', tag:'Kota budaya Jawa', lat:-7.5755, lng:110.8243,
+   wisata:'Keraton Surakarta & Pasar Gede', hubs:{stasiun:'Stasiun Solo Balapan', terminal:'Terminal Tirtonadi', bandara:'Bandara Adi Soemarmo'}},
+  {name:'Malang', province:'Jawa Timur', tag:'Kota apel', lat:-7.9666, lng:112.6326,
+   wisata:'Kayutangan & Gunung Bromo (dekat)', hubs:{stasiun:'Stasiun Malang', terminal:'Terminal Arjosari', bandara:'Bandara Abdulrachman Saleh'}},
+  {name:'Banda Aceh', province:'Aceh', tag:'Serambi Mekkah', lat:5.5483, lng:95.3238,
+   wisata:'Masjid Raya Baiturrahman & Museum Tsunami', hubs:{stasiun:null, terminal:'Terminal Batoh', bandara:'Bandara Sultan Iskandar Muda'}},
+  {name:'Padang', province:'Sumatera Barat', tag:'Kota rendang', lat:-0.9471, lng:100.4172,
+   wisata:'Pantai Padang & Kota Tua', hubs:{stasiun:'Stasiun Padang', terminal:'Terminal Anak Air', bandara:'Bandara Internasional Minangkabau'}},
+  {name:'Pekanbaru', province:'Riau', tag:'Kota bertuah', lat:0.5071, lng:101.4478,
+   wisata:'Masjid Agung An-Nur & Sungai Siak', hubs:{stasiun:null, terminal:'Terminal BRPS', bandara:'Bandara Sultan Syarif Kasim II'}},
+  {name:'Batam', province:'Kepulauan Riau', tag:'Kota industri & gerbang Singapura', lat:1.1301, lng:104.0529,
+   wisata:'Jembatan Barelang', hubs:{stasiun:null, terminal:'Terminal Batam Centre', bandara:'Bandara Hang Nadim'}},
+  {name:'Jambi', province:'Jambi', tag:'Tanah pilih pusako betuah', lat:-1.6101, lng:103.6131,
+   wisata:'Jembatan Gentala Arasy & Sungai Batanghari', hubs:{stasiun:null, terminal:'Terminal Alam Barajo', bandara:'Bandara Sultan Thaha'}},
+  {name:'Bengkulu', province:'Bengkulu', tag:'Bumi rafflesia', lat:-3.8004, lng:102.2655,
+   wisata:'Benteng Marlborough & Pantai Panjang', hubs:{stasiun:null, terminal:'Terminal Panorama', bandara:'Bandara Fatmawati Soekarno'}},
+  {name:'Bandar Lampung', province:'Lampung', tag:'Gerbang Sumatera', lat:-5.3971, lng:105.2668,
+   wisata:'Teluk Lampung & Pulau Pahawang (dekat)', hubs:{stasiun:'Stasiun Tanjung Karang', terminal:'Terminal Rajabasa', bandara:'Bandara Radin Inten II'}},
+  {name:'Pontianak', province:'Kalimantan Barat', tag:'Kota khatulistiwa', lat:-0.0263, lng:109.3425,
+   wisata:'Tugu Khatulistiwa & Sungai Kapuas', hubs:{stasiun:null, terminal:'Terminal Batu Layang', bandara:'Bandara Supadio'}},
+  {name:'Banjarmasin', province:'Kalimantan Selatan', tag:'Kota seribu sungai', lat:-3.3194, lng:114.5908,
+   wisata:'Pasar Terapung Lok Baintan', hubs:{stasiun:null, terminal:'Terminal KM 6', bandara:'Bandara Syamsudin Noor'}},
+  {name:'Balikpapan', province:'Kalimantan Timur', tag:'Kota minyak', lat:-1.2379, lng:116.8529,
+   wisata:'Pantai Kemala & Hutan Lindung Sungai Wain', hubs:{stasiun:null, terminal:'Terminal Batu Ampar', bandara:'Bandara SAMS Sepinggan'}},
+  {name:'Samarinda', province:'Kalimantan Timur', tag:'Kota tepian Mahakam', lat:-0.5022, lng:117.1536,
+   wisata:'Sungai Mahakam & Desa Budaya Pampang', hubs:{stasiun:null, terminal:'Terminal Sungai Kunjang', bandara:'Bandara APT Pranoto'}},
+  {name:'Manado', province:'Sulawesi Utara', tag:'Kota nyiur melambai', lat:1.4748, lng:124.8421,
+   wisata:'Taman Laut Bunaken', hubs:{stasiun:null, terminal:'Terminal Malalayang', bandara:'Bandara Sam Ratulangi'}},
+  {name:'Palu', province:'Sulawesi Tengah', tag:'Kota lima dimensi', lat:-0.9003, lng:119.8779,
+   wisata:'Teluk Palu & Jembatan Palu IV', hubs:{stasiun:null, terminal:'Terminal Mamboro', bandara:'Bandara Mutiara SIS Al-Jufri'}},
+  {name:'Kendari', province:'Sulawesi Tenggara', tag:'Kota lulo', lat:-3.9985, lng:122.5129,
+   wisata:'Teluk Kendari & Pantai Nambo', hubs:{stasiun:null, terminal:'Terminal Puuwatu', bandara:'Bandara Haluoleo'}},
+  {name:'Mataram', province:'Nusa Tenggara Barat', tag:'Ibu kota Lombok', lat:-8.5833, lng:116.1167,
+   wisata:'Pantai Ampenan & Senggigi (dekat)', hubs:{stasiun:null, terminal:'Terminal Mandalika', bandara:'Bandara Internasional Lombok (Praya)'}},
+  {name:'Kupang', province:'Nusa Tenggara Timur', tag:'Kota karang', lat:-10.1772, lng:123.6070,
+   wisata:'Pantai Lasiana & Gua Kristal', hubs:{stasiun:null, terminal:'Terminal Bello', bandara:'Bandara El Tari'}},
+  {name:'Ambon', province:'Maluku', tag:'Kota musik', lat:-3.6954, lng:128.1814,
+   wisata:'Teluk Ambon & Pantai Natsepa', hubs:{stasiun:null, terminal:'Terminal Mardika', bandara:'Bandara Pattimura'}},
+  {name:'Sorong', province:'Papua Barat Daya', tag:'Gerbang Raja Ampat', lat:-0.8762, lng:131.2558,
+   wisata:'Pelabuhan Sorong menuju Raja Ampat', hubs:{stasiun:null, terminal:'Terminal Remu', bandara:'Bandara Domine Eduard Osok'}},
+  {name:'Jayapura', province:'Papua', tag:'Kota di teluk Youtefa', lat:-2.5489, lng:140.7017,
+   wisata:'Teluk Youtefa & Danau Sentani (dekat)', hubs:{stasiun:null, terminal:'Terminal Entrop', bandara:'Bandara Sentani'}}
 ];
 var POPULAR = [['Jakarta','Bandung'],['Jakarta','Yogyakarta'],['Surabaya','Denpasar'],['Bandung','Yogyakarta']];
 var INSPIRATION = [['Bekasi','Bandung','Jelajahi kota kreatif Jawa Barat'],['Jakarta','Yogyakarta','Budaya, kuliner, dan cerita']];
@@ -610,13 +681,17 @@ function store(key, fallback){
 }
 function save(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){} }
 
-var settings = Object.assign({manualCity:null, notif:true, lang:'id', notifSeen:false},
+var settings = Object.assign({manualCity:null, notif:true, lang:'id', notifSeen:false, profileName:''},
   store('navitara-settings', {}));
 var userLocation = store('navitara-location', null); /* {city, distKm, source, ts} */
 var selectedMode = 'drive';
 var currentCategory = 'semua';
 var hubFilter = null;
-var lastRoute = null; /* {from, to} objek kota */
+var lastRoute = null; /* {from, to} objek kota/titik */
+var lastRouteData = null; /* {source:'osrm'|'fallback'|'loading', roadKm, driveH, geometry} */
+var routeRequestSeq = 0;
+var osrmCache = {};
+var exploreQuery = '';
 var mapInstance = null, routeLine = null, mapMarkers = {};
 
 function lang(){ return settings.lang === 'en' ? 'en' : 'id'; }
@@ -674,14 +749,36 @@ function showPage(id){
 }
 
 /* ================= Lokasi pengguna ================= */
+function originLabel(){
+  if(userLocation && userLocation.source === 'gps' && userLocation.place) return userLocation.place;
+  return userLocation ? userLocation.city : '';
+}
+function originPoint(){
+  /* Titik asal persis dari GPS bila tersedia, selain itu pusat kota terdekat/manual. */
+  if(userLocation && userLocation.source === 'gps'
+     && typeof userLocation.lat === 'number' && typeof userLocation.lng === 'number'){
+    var city = cityByName(userLocation.city);
+    return {name: originLabel(), cityName: userLocation.city,
+      province: city ? city.province : '', lat: userLocation.lat, lng: userLocation.lng, isGpsPoint: true};
+  }
+  return userLocation ? cityByName(userLocation.city) : null;
+}
 function renderLocation(){
   var nameEl = $('loc-name'), noteEl = $('loc-note');
   if(userLocation && cityByName(userLocation.city)){
-    nameEl.textContent = userLocation.city + ', ' + cityByName(userLocation.city).province;
+    var city = cityByName(userLocation.city);
     if(userLocation.source === 'gps'){
-      noteEl.textContent = pick('Kota terdekat dari posisimu (±' + fmtKm(userLocation.distKm) + '), dari izin lokasi perangkat.',
-        'Nearest city to your position (±' + fmtKm(userLocation.distKm) + '), from device location permission.');
+      nameEl.textContent = userLocation.place
+        ? userLocation.place + (userLocation.state && userLocation.place.indexOf(userLocation.state) === -1
+            ? ', ' + userLocation.state : '')
+        : city.name + ', ' + city.province;
+      noteEl.textContent = pick(
+        'Dari izin lokasi perangkat. Kota pendukung terdekat: ' + city.name + ' (±' + fmtKm(userLocation.distKm) + ').'
+        + (userLocation.place ? ' Nama daerah dari OpenStreetMap (Nominatim).' : ''),
+        'From device location permission. Nearest supported city: ' + city.name + ' (±' + fmtKm(userLocation.distKm) + ').'
+        + (userLocation.place ? ' Area name from OpenStreetMap (Nominatim).' : ''));
     } else {
+      nameEl.textContent = city.name + ', ' + city.province;
       noteEl.textContent = pick('Dipilih manual olehmu.', 'Chosen manually by you.');
     }
   } else {
@@ -691,12 +788,39 @@ function renderLocation(){
   }
   $('manual-city-value').textContent = settings.manualCity || pick('Belum dipilih', 'Not chosen');
 }
-function setOriginCity(city, source, distKm){
+function setOriginCity(city, source, distKm, extra){
   userLocation = {city: city.name, source: source, distKm: distKm || 0, ts: Date.now()};
+  if(extra){
+    if(extra.place) userLocation.place = extra.place;
+    if(extra.state) userLocation.state = extra.state;
+    if(typeof extra.lat === 'number'){ userLocation.lat = extra.lat; userLocation.lng = extra.lng; }
+  }
   save('navitara-location', userLocation);
   if(source === 'manual'){ settings.manualCity = city.name; save('navitara-settings', settings); }
-  $('origin').value = city.name;
+  $('origin').value = originLabel();
   renderLocation();
+}
+function fetchJsonTimeout(url, ms){
+  var ctrl = ('AbortController' in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms) : null;
+  return fetch(url, ctrl ? {signal: ctrl.signal} : {}).then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }, function(e){ if(timer) clearTimeout(timer); throw e; });
+}
+function reverseGeocode(lat, lng){
+  var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&addressdetails=1'
+    + '&accept-language=' + (lang() === 'en' ? 'en' : 'id')
+    + '&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng);
+  return fetchJsonTimeout(url, 8000).then(function(data){
+    var a = (data && data.address) || {};
+    var area = a.suburb || a.village || a.town || a.city_district || a.municipality || '';
+    var cityName = a.city || a.town || a.municipality || a.county || '';
+    var place = area && cityName && area !== cityName ? area + ', ' + cityName : (cityName || area || data.name || '');
+    if(!place) throw new Error('no place');
+    return {place: place, state: a.state || ''};
+  });
 }
 function useMyLocation(){
   var btn = $('geo-btn');
@@ -711,21 +835,28 @@ function useMyLocation(){
   btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>'
     + pick('Mencari lokasimu…', 'Finding your location…') + '</span>';
   navigator.geolocation.getCurrentPosition(function(pos){
-    btn.disabled = false; btn.innerHTML = original;
     var here = {lat: pos.coords.latitude, lng: pos.coords.longitude};
     var nearest = null, best = Infinity;
     CITIES.forEach(function(c){
       var d = haversineKm(here, c);
       if(d < best){ best = d; nearest = c; }
     });
-    setOriginCity(nearest, 'gps', best);
-    if(best > 300){
-      toast(pick('Posisimu jauh dari kota yang didukung. Kota terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
-              'You are far from supported cities. Nearest: ' + nearest.name + ' (±' + fmtKm(best) + ').'));
-    } else {
-      toast(pick('Lokasi ditemukan. Kota terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
-              'Location found. Nearest city: ' + nearest.name + ' (±' + fmtKm(best) + ').'));
-    }
+    var rounded = {lat: Math.round(here.lat*10000)/10000, lng: Math.round(here.lng*10000)/10000};
+    reverseGeocode(here.lat, here.lng).then(function(geo){
+      btn.disabled = false; btn.innerHTML = original;
+      setOriginCity(nearest, 'gps', best,
+        {place: geo.place, state: geo.state, lat: rounded.lat, lng: rounded.lng});
+      toast(pick('Kamu di sekitar ' + geo.place + '. Kota pendukung terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
+              'You are near ' + geo.place + '. Nearest supported city: ' + nearest.name + ' (±' + fmtKm(best) + ').'));
+    }).catch(function(){
+      btn.disabled = false; btn.innerHTML = original;
+      setOriginCity(nearest, 'gps', best, {lat: rounded.lat, lng: rounded.lng});
+      toast(best > 300
+        ? pick('Nama daerah tidak bisa diambil, dan posisimu jauh dari kota yang didukung. Kota terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
+            'Area name unavailable, and you are far from supported cities. Nearest: ' + nearest.name + ' (±' + fmtKm(best) + ').')
+        : pick('Lokasi ditemukan (nama daerah tidak tersedia). Kota terdekat: ' + nearest.name + ' (±' + fmtKm(best) + ').',
+            'Location found (area name unavailable). Nearest city: ' + nearest.name + ' (±' + fmtKm(best) + ').'));
+    });
   }, function(err){
     btn.disabled = false; btn.innerHTML = original;
     var msg = err && err.code === 1
@@ -775,13 +906,15 @@ function openNotifications(){
   var history = store('navitara-history', []);
   var items = [];
   items.push({title: pick('NAVITARA masih beta', 'NAVITARA is still in beta'),
-    sub: pick('Estimasi jarak & durasi bersifat kasar dari jarak antarkota, belum rute jalan sebenarnya.',
-           'Distance & duration estimates are rough intercity figures, not real road routes yet.')});
+    sub: pick('Rute kendaraan pribadi kini dihitung dari jalan sebenarnya via OSRM/OpenStreetMap. Jadwal transportasi umum resmi belum terintegrasi.',
+           'Private-vehicle routes now use real roads via OSRM/OpenStreetMap. Official public-transport schedules are not integrated yet.')});
   if(userLocation){
-    items.push({title: pick('Titik berangkat: ' + userLocation.city, 'Starting point: ' + userLocation.city),
+    items.push({title: pick('Titik berangkat: ' + originLabel(), 'Starting point: ' + originLabel()),
       sub: userLocation.source === 'gps'
-        ? pick('Dari izin lokasi perangkat, kota terdekat ±' + fmtKm(userLocation.distKm) + '.',
-            'From device location permission, nearest city ±' + fmtKm(userLocation.distKm) + '.')
+        ? pick('Dari izin lokasi perangkat' + (userLocation.place ? ' (' + userLocation.place + ')' : '')
+            + ', kota pendukung terdekat ±' + fmtKm(userLocation.distKm) + '.',
+            'From device location permission' + (userLocation.place ? ' (' + userLocation.place + ')' : '')
+            + ', nearest supported city ±' + fmtKm(userLocation.distKm) + '.')
         : pick('Dipilih manual olehmu.', 'Chosen manually by you.')});
   } else {
     items.push({title: pick('Lokasi belum diatur', 'Location not set yet'),
@@ -818,8 +951,10 @@ function openAbout(){
         'NAVITARA is a beta Indonesian mobility platform: intercity trip planner, archipelago map, and city exploring with real photos.') + '</p>'
     + '<p class="body">' + pick('Logo kami adalah huruf N yang digambar sebagai garis rute putus-putus: titik putih asal perjalanan, kotak oranye tujuan.',
         'Our logo is the letter N drawn as a dashed route line: the white dot is your origin, the orange square your destination.') + '</p>'
-    + '<p class="body">' + pick('Estimasi jarak dihitung dari jarak garis lurus antarkota dan masih kasar. Data peta © OpenStreetMap, foto kota dari Wikimedia Commons (CC BY/CC BY-SA). Riwayat, favorit, dan pengaturan tersimpan hanya di perangkat ini.',
-        'Distance estimates use straight-line intercity distance and are still rough. Map data © OpenStreetMap, city photos from Wikimedia Commons (CC BY/CC BY-SA). History, favorites, and settings are stored only on this device.') + '</p>');
+    + '<p class="body">' + pick('Rute kendaraan pribadi dihitung dari jalan sebenarnya memakai OSRM dan data © OpenStreetMap; nama daerah dari Nominatim/OpenStreetMap. Bila layanan rute gagal, aplikasi jujur beralih ke estimasi garis lurus berlabel jelas. Jadwal transportasi umum resmi belum terintegrasi. Foto kota dari Wikimedia Commons (CC BY/CC BY-SA).',
+        'Private-vehicle routes use real roads via OSRM and © OpenStreetMap data; area names come from Nominatim/OpenStreetMap. If routing fails, the app honestly falls back to a clearly labelled straight-line estimate. Official public-transport schedules are not integrated yet. City photos from Wikimedia Commons (CC BY/CC BY-SA).') + '</p>'
+    + '<p class="body">' + pick('Profil bersifat lokal: nama, riwayat, favorit, dan pengaturan tersimpan hanya di perangkat ini. Akun cloud belum ada karena NAVITARA belum punya server.',
+        'Your profile is local: name, history, favorites, and settings are stored only on this device. There is no cloud account yet because NAVITARA has no server.') + '</p>');
 }
 
 /* ================= Perencana perjalanan ================= */
@@ -841,10 +976,14 @@ function useRoute(fromName, toName){
   showPage('home');
   planTrip();
 }
+function originIsValid(){
+  var v = $('origin').value.trim();
+  return !!v && (v === originLabel() || !!findCity(v));
+}
 function setDestination(name){
   $('destination').value = name;
   showPage('home');
-  if(findCity($('origin').value)) planTrip();
+  if(originIsValid()) planTrip();
   else toast(pick('Tujuan: ' + name + '. Sekarang atur kota asalmu ya.',
                'Destination: ' + name + '. Now set your origin city.'));
 }
@@ -862,21 +1001,23 @@ function planTrip(){
       'Set your origin city first — allow location on Home, or pick manually below.'));
     return;
   }
-  var from = findCity(oText), to = findCity(dText);
+  var from = (oText === originLabel() && originPoint()) ? originPoint() : findCity(oText);
+  var to = findCity(dText);
   if(!from || !to){
     box.className = 'result show';
     box.innerHTML = '<div class="r-route">' + pick('Kota belum dikenali', 'City not recognized') + '</div>'
-      + '<p class="r-note">' + pick('Estimasi beta baru mencakup: ', 'Beta estimates currently cover: ')
-      + CITIES.map(function(c){ return c.name; }).join(', ')
-      + pick('. Ketik nama kota, lalu pilih dari saran yang muncul.', '. Type a city name, then pick from the suggestions.') + '</p>';
+      + '<p class="r-note">' + pick('NAVITARA mendukung ' + CITIES.length + ' kota di seluruh Indonesia (mis. '
+          + CITIES.slice(0,6).map(function(c){ return c.name; }).join(', ') + ', dan lainnya). Ketik nama kota, lalu pilih dari saran yang muncul.',
+          'NAVITARA supports ' + CITIES.length + ' cities across Indonesia (e.g. '
+          + CITIES.slice(0,6).map(function(c){ return c.name; }).join(', ') + ', and more). Type a city name, then pick from the suggestions.') + '</p>';
     lastRoute = null;
     return;
   }
-  if(from.name === to.name){
+  if(!from.isGpsPoint && from.name === to.name){
     toast(pick('Kota asal dan tujuan sama. Pilih tujuan lain ya.', 'Origin and destination are the same. Pick another destination.'));
     return;
   }
-  $('origin').value = from.name;
+  $('origin').value = from.isGpsPoint ? originLabel() : from.name;
   $('destination').value = to.name;
   renderResult(from, to, true);
 }
@@ -884,36 +1025,84 @@ function planTrip(){
 function isFavorite(fromName, toName){
   return store('navitara-favorites', []).some(function(f){ return f.from === fromName && f.to === toName; });
 }
+function osrmRoute(from, to){
+  var key = from.lat.toFixed(4)+','+from.lng.toFixed(4)+'->'+to.lat.toFixed(4)+','+to.lng.toFixed(4);
+  if(osrmCache[key]) return Promise.resolve(osrmCache[key]);
+  var url = 'https://router.project-osrm.org/route/v1/driving/'
+    + from.lng + ',' + from.lat + ';' + to.lng + ',' + to.lat
+    + '?overview=full&geometries=geojson';
+  return fetchJsonTimeout(url, 15000).then(function(data){
+    if(!data || data.code !== 'Ok' || !data.routes || !data.routes.length)
+      throw new Error('OSRM: ' + (data && data.code));
+    var r = data.routes[0];
+    var coords = (r.geometry && r.geometry.coordinates) || [];
+    var step = Math.max(1, Math.floor(coords.length / 1500));
+    var latlngs = [];
+    for(var i=0;i<coords.length;i+=step) latlngs.push([coords[i][1], coords[i][0]]);
+    if(coords.length) latlngs.push([coords[coords.length-1][1], coords[coords.length-1][0]]);
+    var out = {source:'osrm', roadKm: r.distance/1000, driveH: r.duration/3600, geometry: latlngs};
+    osrmCache[key] = out;
+    return out;
+  });
+}
 function renderResult(from, to, record){
   lastRoute = {from: from, to: to};
+  var seq = ++routeRequestSeq;
   var straight = haversineKm(from, to);
-  var roadKm = straight * 1.25;
-  var driveH = roadKm / 55;
-  var transitH = straight / 65 + 0.75;
-  var mainH = selectedMode === 'drive' ? driveH : transitH;
-  var fav = isFavorite(from.name, to.name);
   var box = $('trip-result');
   box.className = 'result show';
-  box.innerHTML = '<div class="r-route">' + from.name + ' → ' + to.name + '</div>'
-    + '<div class="r-grid">'
-    + '<div class="r-cell"><small>' + pick('Jarak garis lurus','Straight-line distance') + '</small><b>' + fmtKm(straight) + '</b></div>'
-    + '<div class="r-cell"><small>' + pick('Estimasi durasi','Estimated duration') + '</small><b>±' + fmtDur(mainH) + '</b></div>'
-    + '<div class="r-cell"><small>' + pick('Kendaraan pribadi','Private vehicle') + '</small><b>±' + fmtDur(driveH) + '</b></div>'
-    + '<div class="r-cell"><small>' + pick('Transportasi umum','Public transport') + '</small><b>±' + fmtDur(transitH) + '</b></div>'
-    + '</div>'
-    + '<p class="r-note">' + pick('Estimasi kasar versi beta dari jarak antarkota, bukan rute jalan sebenarnya. Jarak darat diperkirakan ±' + fmtKm(roadKm) + '; waktu tempuh asli tergantung rute, moda, dan lalu lintas.',
-        'Rough beta estimate from intercity distance, not a real road route. Road distance is estimated at ±' + fmtKm(roadKm) + '; actual travel time depends on route, mode, and traffic.') + '</p>'
-    + '<div class="r-actions">'
-    + '<button id="fav-btn" class="' + (fav ? 'saved' : '') + '" onclick="toggleFavorite()" aria-pressed="' + fav + '">'
-    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (fav ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5l-7.5-4.7C2.6 14 2 12.3 2 10.6 2 7.9 4.1 6 6.7 6c1.7 0 3.3.9 4.3 2.3h2C14 6.9 15.6 6 17.3 6 19.9 6 22 7.9 22 10.6c0 1.7-.6 3.4-2.5 5.2z" transform="scale(0.92) translate(1,0)"/></svg>'
-    + (fav ? pick('Tersimpan','Saved') : pick('Simpan rute','Save route')) + '</button>'
-    + '<button onclick="viewRouteOnMap()">'
-    + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>'
-    + pick('Lihat di peta','View on map') + '</button>'
-    + '</div>';
+
+  function draw(data){
+    var roadKm = data.roadKm;
+    var driveH = data.driveH;
+    var transitH = roadKm / 50 + 0.5;
+    var fav = isFavorite(from.name, to.name);
+    var sourceBadge, note;
+    if(data.source === 'osrm'){
+      sourceBadge = pick('Rute jalan sebenarnya · OSRM/OpenStreetMap', 'Real road route · OSRM/OpenStreetMap');
+      note = pick('Jarak dan durasi berkendara dihitung dari jalan sebenarnya (OSRM, data © OpenStreetMap), belum termasuk kemacetan saat ini dan bisa mencakup penyeberangan feri. Estimasi transportasi umum dihitung dari jarak jalan; jadwal resmi kereta/bus/pesawat belum terintegrasi.',
+        'Driving distance and duration follow real roads (OSRM, © OpenStreetMap data), exclude current traffic, and may include ferry crossings. The public-transport figure is estimated from road distance; official train/bus/flight schedules are not integrated yet.');
+    } else if(data.source === 'loading'){
+      sourceBadge = pick('Menghitung rute jalan…', 'Calculating road route…');
+      note = pick('Sementara ini estimasi kasar dari jarak garis lurus. Rute jalan sebenarnya sedang dihitung via OSRM.',
+        'Showing a rough straight-line estimate for now. The real road route is being calculated via OSRM.');
+    } else {
+      sourceBadge = pick('Estimasi garis lurus · layanan rute tidak terjangkau', 'Straight-line estimate · routing service unreachable');
+      note = pick('Layanan rute jalan (OSRM) tidak bisa dijangkau saat ini, jadi ini estimasi kasar dari jarak garis lurus — bukan rute jalan sebenarnya. Estimasi transportasi umum juga kasar; jadwal resmi belum terintegrasi.',
+        'The road-routing service (OSRM) could not be reached, so this is a rough straight-line estimate — not a real road route. The public-transport figure is also rough; official schedules are not integrated yet.');
+    }
+    box.innerHTML = '<div class="r-route">' + esc(from.name) + ' → ' + esc(to.name) + '</div>'
+      + '<span class="r-source">' + sourceBadge + '</span>'
+      + (data.source === 'loading'
+          ? '<div class="r-loading"><span class="spinner" aria-hidden="true"></span><span>'
+            + pick('Menghubungi OSRM untuk rute jalan sebenarnya…','Contacting OSRM for the real road route…') + '</span></div>' : '')
+      + '<div class="r-grid">'
+      + '<div class="r-cell"><small>' + (data.source === 'osrm'
+            ? pick('Jarak jalan','Road distance') : pick('Estimasi jarak darat','Est. land distance'))
+        + '</small><b>' + (data.source === 'osrm' ? '' : '±') + fmtKm(roadKm) + '</b></div>'
+      + '<div class="r-cell"><small>' + pick('Berkendara','Driving') + '</small><b>'
+        + (data.source === 'osrm' ? '' : '±') + fmtDur(driveH) + '</b></div>'
+      + '<div class="r-cell"><small>' + pick('Transportasi umum (estimasi)','Public transport (est.)') + '</small><b>±' + fmtDur(transitH) + '</b></div>'
+      + '<div class="r-cell"><small>' + pick('Jarak garis lurus','Straight-line distance') + '</small><b>' + fmtKm(straight) + '</b></div>'
+      + '</div>'
+      + '<p class="r-note">' + note + '</p>'
+      + '<div class="r-actions">'
+      + '<button id="fav-btn" class="' + (fav ? 'saved' : '') + '" onclick="toggleFavorite()" aria-pressed="' + fav + '">'
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (fav ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5l-7.5-4.7C2.6 14 2 12.3 2 10.6 2 7.9 4.1 6 6.7 6c1.7 0 3.3.9 4.3 2.3h2C14 6.9 15.6 6 17.3 6 19.9 6 22 7.9 22 10.6c0 1.7-.6 3.4-2.5 5.2z" transform="scale(0.92) translate(1,0)"/></svg>'
+      + (fav ? pick('Tersimpan','Saved') : pick('Simpan rute','Save route')) + '</button>'
+      + '<button onclick="viewRouteOnMap()">'
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>'
+      + pick('Lihat di peta','View on map') + '</button>'
+      + '</div>';
+  }
+
+  var fallback = {source:'fallback', roadKm: straight*1.25, driveH: straight*1.25/55, geometry:null};
+  lastRouteData = {source:'loading', roadKm: fallback.roadKm, driveH: fallback.driveH, geometry:null};
+  draw(lastRouteData);
+
   if(record){
     var history = store('navitara-history', []);
-    var entry = {from: from.name, to: to.name, km: fmtKm(straight),
+    var entry = {from: from.name, fromCity: from.cityName || from.name, to: to.name, km: fmtKm(straight),
       when: new Date().toLocaleDateString(lang()==='en'?'en-GB':'id-ID',
         {day:'numeric', month:'short', year:'numeric'})};
     if(!history.length || history[0].from !== entry.from || history[0].to !== entry.to){
@@ -922,6 +1111,23 @@ function renderResult(from, to, record){
     }
   }
   updateMapRoute();
+
+  osrmRoute(from, to).then(function(data){
+    if(seq !== routeRequestSeq) return;
+    lastRouteData = data;
+    draw(data);
+    updateMapRoute();
+    var history = store('navitara-history', []);
+    if(history.length && history[0].from === from.name && history[0].to === to.name){
+      history[0].km = fmtKm(data.roadKm);
+      save('navitara-history', history);
+    }
+  }).catch(function(){
+    if(seq !== routeRequestSeq) return;
+    lastRouteData = fallback;
+    draw(fallback);
+    updateMapRoute();
+  });
 }
 function toggleFavorite(){
   if(!lastRoute) return;
@@ -932,8 +1138,10 @@ function toggleFavorite(){
     favs.splice(idx, 1);
     toast(pick('Rute dihapus dari favorit.', 'Route removed from favorites.'));
   } else {
-    favs.unshift({from: lastRoute.from.name, to: lastRoute.to.name,
-      km: fmtKm(haversineKm(lastRoute.from, lastRoute.to))});
+    favs.unshift({from: lastRoute.from.name, fromCity: lastRoute.from.cityName || lastRoute.from.name,
+      to: lastRoute.to.name,
+      km: fmtKm(lastRouteData && lastRouteData.source === 'osrm'
+        ? lastRouteData.roadKm : haversineKm(lastRoute.from, lastRoute.to))});
     toast(pick('Rute tersimpan di Profil.', 'Route saved in Profile.'));
   }
   save('navitara-favorites', favs);
@@ -966,7 +1174,7 @@ function setupSuggest(which){
           input.value = b.dataset.city;
           hideSuggest(which);
           if(which === 'origin' && findCity($('destination').value)) planTrip();
-          if(which === 'destination' && findCity($('origin').value)) planTrip();
+          if(which === 'destination' && originIsValid()) planTrip();
         });
       });
     }
@@ -984,12 +1192,12 @@ function routeRow(fromName, toName, sub){
   return '<button class="row route-row" onclick="useRoute(\'' + fromName + '\',\'' + toName + '\')">'
     + '<span class="tile">' + ROUTE_ICON + '</span>'
     + '<span class="texts"><b>' + fromName + ' → ' + toName + '</b><small>' + esc(sub) + '</small></span>'
-    + '<span class="dist"><b>' + fmtKm(km) + '</b><small>±' + fmtDur(km*1.25/55) + ' '
-    + pick('darat','by road') + '</small></span></button>';
+    + '<span class="dist"><b>' + fmtKm(km) + '</b><small>'
+    + pick('garis lurus','straight line') + '</small></span></button>';
 }
 function renderHomeLists(){
   $('popular-routes').innerHTML = POPULAR.map(function(r){
-    return routeRow(r[0], r[1], pick('Estimasi beta, garis lurus', 'Beta estimate, straight line'));
+    return routeRow(r[0], r[1], pick('Ketuk untuk rute jalan sebenarnya (OSRM)', 'Tap for the real road route (OSRM)'));
   }).join('');
   $('inspiration-list').innerHTML = INSPIRATION.map(function(r){
     return routeRow(r[0], r[1], r[2]);
@@ -1015,8 +1223,15 @@ function cityRow(c, sub){
     + '<span class="chev">' + CHEV + '</span></button>';
 }
 var HUB_LABEL = {stasiun:['Stasiun','Station'], terminal:['Terminal','Terminal'], bandara:['Bandara','Airport']};
+function cityMatches(c){
+  if(!exploreQuery) return true;
+  var q = exploreQuery.toLowerCase();
+  var hay = [c.name, c.province, c.tag, c.wisata,
+    c.hubs.stasiun||'', c.hubs.terminal||'', c.hubs.bandara||''].join(' ').toLowerCase();
+  return hay.indexOf(q) !== -1;
+}
 function hubRows(type){
-  return CITIES.map(function(c){
+  var rows = CITIES.filter(cityMatches).map(function(c){
     var hub = c.hubs[type];
     var label = lang()==='en' ? HUB_LABEL[type][1] : HUB_LABEL[type][0];
     if(!hub){
@@ -1034,11 +1249,20 @@ function hubRows(type){
       + '<b>' + esc(hub) + '</b></span>'
       + '<span class="chev">' + CHEV + '</span></button>';
   }).join('');
+  return rows || '<div class="empty-note">' + pick('Tidak ada yang cocok dengan pencarianmu.',
+    'Nothing matches your search.') + '</div>';
 }
 function renderExplore(){
   var box = $('explore-content');
-  var photoCities = CITIES.filter(function(c){ return c.photo; });
-  var otherCities = CITIES.filter(function(c){ return !c.photo; });
+  var photoCities = CITIES.filter(function(c){ return c.photo && cityMatches(c); });
+  var otherCities = CITIES.filter(function(c){ return !c.photo && cityMatches(c); });
+  if(exploreQuery && currentCategory !== 'transportasi' && !photoCities.length && !otherCities.length){
+    box.innerHTML = '<div class="empty-note">' + pick('Tidak ada kota yang cocok dengan "' + esc(exploreQuery)
+      + '". Coba nama kota, provinsi, wisata, atau stasiun lain.',
+      'No city matches "' + esc(exploreQuery) + '". Try another city, province, attraction, or station.') + '</div>';
+    $('photo-credit').style.display = 'none';
+    return;
+  }
   $('photo-credit').style.display =
     (currentCategory === 'semua' || currentCategory === 'kota' || currentCategory === 'wisata') ? '' : 'none';
 
@@ -1134,12 +1358,25 @@ function updateMapRoute(){
   if(routeLine){ mapInstance.removeLayer(routeLine); routeLine = null; }
   if(!lastRoute) return;
   var a = lastRoute.from, b = lastRoute.to;
-  routeLine = L.polyline([[a.lat,a.lng],[b.lat,b.lng]], {
-    color:'#0e6b4a', weight:3, dashArray:'2 7', lineCap:'round'
-  }).addTo(mapInstance);
+  var data = lastRouteData;
+  if(data && data.source === 'osrm' && data.geometry && data.geometry.length > 1){
+    routeLine = L.polyline(data.geometry, {
+      color:'#0e6b4a', weight:4, lineCap:'round', lineJoin:'round'
+    }).addTo(mapInstance);
+    $('map-note').innerHTML = '<b>' + esc(a.name) + ' → ' + esc(b.name) + '</b><span>'
+      + fmtKm(data.roadKm) + ' · ' + fmtDur(data.driveH) + ' · '
+      + pick('rute jalan sebenarnya (OSRM)','real road route (OSRM)') + '</span>';
+  } else {
+    routeLine = L.polyline([[a.lat,a.lng],[b.lat,b.lng]], {
+      color:'#0e6b4a', weight:3, dashArray:'2 7', lineCap:'round'
+    }).addTo(mapInstance);
+    $('map-note').innerHTML = '<b>' + esc(a.name) + ' → ' + esc(b.name) + '</b><span>'
+      + fmtKm(haversineKm(a,b)) + ' · ' + (data && data.source === 'loading'
+          ? pick('menghitung rute jalan…','calculating road route…')
+          : pick('garis lurus, estimasi (rute jalan tidak terjangkau)','straight line estimate (routing unreachable)'))
+      + '</span>';
+  }
   mapInstance.fitBounds(routeLine.getBounds(), {padding:[36,36]});
-  $('map-note').innerHTML = '<b>' + a.name + ' → ' + b.name + '</b><span>'
-    + fmtKm(haversineKm(a,b)) + ' · ' + pick('garis lurus, estimasi beta','straight line, beta estimate') + '</span>';
 }
 function viewRouteOnMap(){ showPage('map-page'); }
 function retryMap(){
@@ -1155,7 +1392,45 @@ function retryMap(){
 }
 
 /* ================= Profil & pengaturan ================= */
+function profileDisplayName(){
+  return (settings.profileName || '').trim() || pick('Penjelajah NAVITARA', 'NAVITARA Explorer');
+}
+function profileInitials(){
+  var words = profileDisplayName().split(/\s+/).filter(Boolean);
+  var ini = words.slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join('');
+  return ini || 'N';
+}
+function renderProfileHead(){
+  $('profile-avatar').textContent = profileInitials();
+  $('profile-name').textContent = profileDisplayName();
+  $('profile-sub').textContent = pick('Profil lokal di perangkat ini', 'Local profile on this device');
+  $('profile-edit-btn').textContent = pick('Ubah nama', 'Edit name');
+  $('local-profile-title').textContent = pick('Profil lokal, bukan akun cloud', 'Local profile, not a cloud account');
+  $('local-profile-note').textContent = pick(
+    'Nama, rute favorit, riwayat, dan pengaturanmu tersimpan hanya di perangkat ini dan terikat pada profil lokal ini. Akun cloud (login yang bisa dipakai di perangkat lain) belum ada karena NAVITARA belum punya server — kami tidak membuat login palsu.',
+    'Your name, saved routes, history, and settings are stored only on this device, tied to this local profile. There is no cloud account (login usable on other devices) yet because NAVITARA has no server — we do not fake a login.');
+}
+function openEditProfile(){
+  openSheet('<h3 id="sheet-title">' + pick('Nama profil lokal', 'Local profile name') + '</h3>'
+    + '<p class="sheet-sub">' + pick('Nama ini hanya tersimpan di perangkat ini, tanpa akun dan tanpa kata sandi.',
+        'This name is stored only on this device, with no account and no password.') + '</p>'
+    + '<input class="name-input" id="profile-name-input" maxlength="40" autocomplete="name"'
+    + ' placeholder="' + pick('Nama kamu', 'Your name') + '" value="' + esc(settings.profileName || '') + '">'
+    + '<button class="primary-btn" onclick="saveProfileName()"><span>'
+    + pick('Simpan nama', 'Save name') + '</span></button>');
+  setTimeout(function(){ var i = $('profile-name-input'); if(i) i.focus(); }, 60);
+}
+function saveProfileName(){
+  var v = $('profile-name-input').value.trim().slice(0, 40);
+  settings.profileName = v;
+  save('navitara-settings', settings);
+  closeSheet();
+  renderProfileHead();
+  toast(v ? pick('Halo, ' + v + '! Nama profil lokal tersimpan.', 'Hi, ' + v + '! Local profile name saved.')
+          : pick('Nama profil dikosongkan.', 'Profile name cleared.'));
+}
 function renderProfile(){
+  renderProfileHead();
   var history = store('navitara-history', []);
   var favs = store('navitara-favorites', []);
   $('stat-searches').textContent = history.length;
@@ -1170,7 +1445,7 @@ function renderProfile(){
   $('favorites-list').innerHTML = favs.length ? favs.map(function(f, i){
     return '<div class="row route-row">'
       + '<button class="texts" style="text-align:left;flex:1;min-width:0" onclick="useRoute(\''
-      + f.from + '\',\'' + f.to + '\')"><b>' + f.from + ' → ' + f.to + '</b><small>'
+      + (f.fromCity || f.from) + '\',\'' + f.to + '\')"><b>' + esc(f.from) + ' → ' + esc(f.to) + '</b><small>'
       + pick('Ketuk untuk menghitung ulang','Tap to recalculate') + '</small></button>'
       + '<span class="dist"><b>' + esc(f.km) + '</b></span>'
       + '<button class="del" aria-label="' + pick('Hapus rute favorit ','Remove saved route ')
@@ -1182,7 +1457,7 @@ function renderProfile(){
   $('history-list').innerHTML = history.length ? history.slice(0, 8).map(function(e, i){
     return '<div class="row route-row">'
       + '<button class="texts" style="text-align:left;flex:1;min-width:0" onclick="useRoute(\''
-      + e.from + '\',\'' + e.to + '\')"><b>' + e.from + ' → ' + e.to + '</b><small>' + esc(e.when) + '</small></button>'
+      + (e.fromCity || e.from) + '\',\'' + e.to + '\')"><b>' + esc(e.from) + ' → ' + esc(e.to) + '</b><small>' + esc(e.when) + '</small></button>'
       + '<span class="dist"><b>' + esc(e.km) + '</b></span>'
       + '<button class="del" aria-label="' + pick('Hapus riwayat ','Delete history entry ')
       + e.from + ' → ' + e.to + '" onclick="removeHistory(' + i + ')">' + TRASH + '</button></div>';
@@ -1240,7 +1515,10 @@ function applyLanguage(){
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
     el.placeholder = t(el.dataset.i18nPh);
   });
+  $('explore-search').placeholder = pick('Cari kota, provinsi, wisata, stasiun…',
+    'Search city, province, attraction, station…');
   renderLocation();
+  renderProfileHead();
   renderHomeLists();
   renderExplore();
   renderMapCityList();
@@ -1254,9 +1532,13 @@ document.querySelectorAll('#chip-row .chip').forEach(function(ch){
 });
 setupSuggest('origin');
 setupSuggest('destination');
+$('explore-search').addEventListener('input', function(){
+  exploreQuery = this.value.trim();
+  renderExplore();
+});
 
 if(userLocation && cityByName(userLocation.city)){
-  $('origin').value = userLocation.city;
+  $('origin').value = originLabel();
 } else if(settings.manualCity && cityByName(settings.manualCity)){
   $('origin').value = settings.manualCity;
 }
